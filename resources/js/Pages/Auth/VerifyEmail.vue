@@ -21,7 +21,7 @@ function logout(): void {
 <template>
     <Head title="Verify email" />
 
-    <AuthLayout title="Verify your email" description="We sent a verification link to your inbox. Open it to activate your workspace access.">
+    <AuthLayout title="Verify your email" description="Open the link we emailed you.">
         <div v-if="status" class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-700">
             {{ status }}
         </div>
@@ -34,7 +34,7 @@ function logout(): void {
                 <div>
                     <p class="text-[13.5px] font-medium text-slate-900">Check your inbox</p>
                     <p class="mt-1 text-[12.5px] leading-relaxed text-slate-500">
-                        The verification email may take a minute. In local development, mail is written to
+                        The email may take a minute. Locally, mail is written to
                         <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">storage/logs/laravel.log</code>.
                     </p>
                 </div>

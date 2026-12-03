@@ -20,7 +20,7 @@ function toggleAdmin(id: string): void {
     <Head title="Administration" />
 
     <AppLayout>
-        <PageHeader title="System administration" description="Platform-wide usage and access controls." />
+        <PageHeader title="System administration" description="Platform overview." />
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <div v-for="item in [
@@ -97,7 +97,7 @@ function toggleAdmin(id: string): void {
                                     <p class="font-medium text-slate-900">{{ workspace.name }}</p>
                                     <p class="font-mono text-[11px] text-slate-500">/{{ workspace.slug }}</p>
                                 </td>
-                                <td class="pw-td">{{ workspace.owner ?? '—' }}</td>
+                                <td class="pw-td">{{ workspace.owner ?? '-' }}</td>
                                 <td class="pw-td text-right">{{ workspace.monitors_count }}</td>
                                 <td class="pw-td text-right">{{ workspace.members_count }}</td>
                             </tr>

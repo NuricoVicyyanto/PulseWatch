@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppIcon from '@/Components/AppIcon.vue';
+import BrandLogo from '@/Components/BrandLogo.vue';
 import type { SharedData } from '@/types';
 
 defineProps<{ open: boolean }>();
@@ -81,11 +82,8 @@ const usagePercent = computed(() => {
         aria-label="Primary navigation"
     >
         <div class="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-            <Link href="/" class="flex items-center gap-2.5 rounded-md pw-focus">
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-                    <AppIcon name="activity" class="h-4.5 w-4.5" />
-                </span>
-                <span class="text-[15px] font-semibold tracking-tight text-slate-900">PulseWatch</span>
+            <Link href="/" class="flex items-center rounded-md pw-focus">
+                <BrandLogo />
             </Link>
 
             <button

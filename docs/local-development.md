@@ -126,9 +126,9 @@ Without `npm run dev`, run `npm run build` once so the Blade template can resolv
 
 Useful URLs:
 
-- <http://localhost:8000> — dashboard
-- <http://localhost:8000/health> — JSON infrastructure health
-- <http://localhost:8000/up> — Laravel health endpoint
+- <http://localhost:8000> - dashboard
+- <http://localhost:8000/health> - JSON infrastructure health
+- <http://localhost:8000/up> - Laravel health endpoint
 
 ## Tests
 

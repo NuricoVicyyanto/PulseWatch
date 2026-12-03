@@ -19,7 +19,7 @@ const slug = computed(() => page.props.currentWorkspace?.slug ?? '');
     <Head title="Integrations" />
 
     <AppLayout>
-        <PageHeader title="Integrations" description="Delivery channels and public surfaces connected to this workspace." />
+        <PageHeader title="Integrations" description="Connected channels." />
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <article v-for="integration in integrations" :key="integration.key" class="pw-card flex flex-col p-5">

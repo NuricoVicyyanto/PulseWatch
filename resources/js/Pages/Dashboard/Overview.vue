@@ -32,7 +32,7 @@ const props = defineProps<{
 const page = usePage<SharedData>();
 const slug = computed(() => page.props.currentWorkspace?.slug ?? props.workspace.slug);
 
-const healthLabel = computed(() => (props.health.status === 'ok' ? 'All platform systems operational' : 'Platform infrastructure degraded'));
+const healthLabel = computed(() => (props.health.status === 'ok' ? 'All systems operational' : 'Infrastructure degraded'));
 const checkEntries = computed(() => Object.entries(props.health.checks));
 
 const uptimeSeries = computed(() => props.series.map((point) => ({ date: point.date, value: point.uptime })));
@@ -48,7 +48,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
     <AppLayout>
         <PageHeader
             title="Overview"
-            description="Availability, incidents and response times across every monitor in this workspace."
+            description="Availability, incidents and latency."
         >
             <template #actions>
                 <Link :href="`/workspaces/${slug}/monitors/create`" class="pw-btn-primary">
@@ -71,13 +71,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                 </span>
                 <div>
                     <p class="text-[13px] font-semibold text-slate-900">{{ healthLabel }}</p>
-                    <p class="text-[12px] text-slate-600">
-                        <template v-for="([key, check], index) in checkEntries" :key="key">
-                            <span v-if="index > 0"> · </span>
-                            <span class="capitalize">{{ key === 'database' ? 'PostgreSQL' : 'Redis' }}</span>
-                            {{ check.latency_ms === null ? 'unavailable' : `${check.latency_ms} ms` }}
-                        </template>
-                    </p>
+                    <p class="text-[12px] text-slate-600">Updated just now.</p>
                 </div>
             </div>
             <Link :href="`/workspaces/${slug}/analytics`" class="text-[12px] font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">
@@ -97,7 +91,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                 <div class="flex items-start justify-between">
                     <div>
                         <h2 class="text-[14px] font-semibold text-slate-900">Uptime · last 14 days</h2>
-                        <p class="mt-0.5 text-[12px] text-slate-500">Percentage of successful checks per day.</p>
+                        <p class="mt-0.5 text-[12px] text-slate-500">Successful checks per day.</p>
                     </div>
                     <span class="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-500">30d {{ uptime }}</span>
                 </div>
@@ -111,7 +105,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                 <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                     <div>
                         <h2 class="text-[14px] font-semibold text-slate-900">Active incidents</h2>
-                        <p class="mt-0.5 text-[12px] text-slate-500">Unresolved right now.</p>
+                        <p class="mt-0.5 text-[12px] text-slate-500">Unresolved.</p>
                     </div>
                     <Link :href="`/workspaces/${slug}/incidents`" class="text-[12px] font-medium text-brand-700 hover:text-brand-800">All</Link>
                 </div>
@@ -133,7 +127,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                         <AppIcon name="check" class="h-5 w-5" />
                     </span>
                     <p class="mt-3 text-[12.5px] font-medium text-slate-900">No active incidents</p>
-                    <p class="mt-1 text-[11.5px] text-slate-500">Every monitor is responding as expected.</p>
+                    <p class="mt-1 text-[11.5px] text-slate-500">All monitors healthy.</p>
                 </div>
             </section>
         </div>
@@ -142,8 +136,8 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
             <section class="pw-card lg:col-span-2">
                 <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                     <div>
-                        <h2 class="text-[14px] font-semibold text-slate-900">Recent monitoring activity</h2>
-                        <p class="mt-0.5 text-[12px] text-slate-500">Latest checks across every monitor.</p>
+                        <h2 class="text-[14px] font-semibold text-slate-900">Recent activity</h2>
+                        <p class="mt-0.5 text-[12px] text-slate-500">Latest checks.</p>
                     </div>
                     <Link :href="`/workspaces/${slug}/monitors`" class="text-[12px] font-medium text-brand-700 hover:text-brand-800">Monitors</Link>
                 </div>
@@ -167,7 +161,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                                     </Link>
                                 </td>
                                 <td class="pw-td"><StatusBadge :status="statusTone(result.status)" /></td>
-                                <td class="pw-td font-mono text-[12px]">{{ result.status_code ?? '—' }}</td>
+                                <td class="pw-td font-mono text-[12px]">{{ result.status_code ?? '-' }}</td>
                                 <td class="pw-td">{{ formatMs(result.response_time_ms) }}</td>
                                 <td class="pw-td text-right text-[12px] text-slate-500">{{ relativeTime(result.checked_at) }}</td>
                             </tr>
@@ -175,7 +169,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                     </table>
                 </div>
 
-                <EmptyState v-else title="No checks recorded yet" description="Add a monitor to start collecting uptime and response-time data." icon="activity">
+                <EmptyState v-else title="No checks yet" description="Add a monitor to start collecting data." icon="activity">
                     <Link :href="`/workspaces/${slug}/monitors/create`" class="pw-btn-secondary">
                         <AppIcon name="plus" class="h-4 w-4" />
                         Add your first monitor
@@ -200,7 +194,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                 <section class="pw-card">
                     <div class="border-b border-slate-200 px-5 py-4">
                         <h2 class="text-[14px] font-semibold text-slate-900">Infrastructure</h2>
-                        <p class="mt-0.5 text-[12px] text-slate-500">Native services backing this instance.</p>
+                        <p class="mt-0.5 text-[12px] text-slate-500">Native services.</p>
                     </div>
                     <ul class="divide-y divide-slate-100">
                         <li v-for="[key, check] in checkEntries" :key="key" class="flex items-center justify-between gap-3 px-5 py-3">

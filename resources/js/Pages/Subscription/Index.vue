@@ -48,7 +48,7 @@ const usagePercent = computed(() => Math.min(100, Math.round((props.usage.monito
     <Head title="Subscription" />
 
     <AppLayout>
-        <PageHeader title="Subscription" description="Plan limits, usage and billing history for this workspace." />
+        <PageHeader title="Subscription" description="Plan, usage and invoices." />
 
         <div class="mt-6 grid gap-6 lg:grid-cols-3">
             <section class="pw-card p-5 lg:col-span-2">
@@ -81,7 +81,7 @@ const usagePercent = computed(() => Math.min(100, Math.round((props.usage.monito
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Billing mode</p>
                 <h2 class="mt-1 text-[14px] font-semibold text-slate-900">Manual / no provider</h2>
                 <p class="mt-2 text-[12px] leading-relaxed text-slate-500">
-                    No payment provider is configured. Plan changes apply immediately and are recorded in the audit log. Plug a provider into the PaymentGateway interface before charging customers.
+                    No provider connected. Plan changes apply now and are audited. Implement PaymentGateway before billing.
                 </p>
             </section>
         </div>
@@ -157,7 +157,7 @@ const usagePercent = computed(() => Math.min(100, Math.round((props.usage.monito
                     </tbody>
                 </table>
             </div>
-            <p v-else class="px-5 py-8 text-center text-[12.5px] text-slate-500">No invoices yet. Connect a payment provider to start billing.</p>
+            <p v-else class="px-5 py-8 text-center text-[12.5px] text-slate-500">No invoices yet.</p>
         </section>
     </AppLayout>
 </template>

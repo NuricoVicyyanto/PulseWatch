@@ -111,14 +111,14 @@ const statusTone: Record<string, string> = {
     <Head title="Notifications" />
 
     <AppLayout>
-        <PageHeader title="Notifications" description="Choose channels, event subscriptions and delivery preferences." />
+        <PageHeader title="Notifications" description="Channels and alert preferences." />
 
         <div class="mt-6 grid gap-6 lg:grid-cols-3">
             <section class="pw-card lg:col-span-2">
                 <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                     <div>
                         <h2 class="text-[14px] font-semibold text-slate-900">Workspace alert events</h2>
-                        <p class="mt-0.5 text-[12px] text-slate-500">Turn alert categories on or off for everyone.</p>
+                        <p class="mt-0.5 text-[12px] text-slate-500">Applies to everyone.</p>
                     </div>
                     <button v-if="canManage" type="button" class="pw-btn-secondary !px-2.5 !py-1.5 text-[12px]" :disabled="workspaceForm.processing" @click="saveWorkspace">
                         Save
@@ -205,7 +205,7 @@ const statusTone: Record<string, string> = {
                 <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                     <div>
                         <h2 class="text-[14px] font-semibold text-slate-900">My delivery preferences</h2>
-                        <p class="mt-0.5 text-[12px] text-slate-500">Applies to your account only.</p>
+                        <p class="mt-0.5 text-[12px] text-slate-500">Applies to your account.</p>
                     </div>
                     <button type="button" class="pw-btn-secondary !px-2.5 !py-1.5 text-[12px]" :disabled="preferenceForm.processing" @click="savePreferences">Save</button>
                 </div>
@@ -237,7 +237,7 @@ const statusTone: Record<string, string> = {
             <section class="pw-card">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="text-[14px] font-semibold text-slate-900">Recent deliveries</h2>
-                    <p class="mt-0.5 text-[12px] text-slate-500">Last 25 notification attempts.</p>
+                    <p class="mt-0.5 text-[12px] text-slate-500">Last 25 attempts.</p>
                 </div>
 
                 <div v-if="logs.length" class="max-h-[26rem] overflow-y-auto">
@@ -258,7 +258,7 @@ const statusTone: Record<string, string> = {
             </section>
         </div>
 
-        <Modal v-model:open="channelOpen" title="Add Telegram channel" description="The bot token is encrypted at rest and never exposed in the UI." width="sm">
+        <Modal v-model:open="channelOpen" title="Add Telegram channel" description="Bot token is encrypted and hidden." width="sm">
             <form class="space-y-4" @submit.prevent="addChannel">
                 <div>
                     <label class="pw-label" for="channel-name">Channel name</label>
@@ -284,7 +284,7 @@ const statusTone: Record<string, string> = {
         <ConfirmDialog
             :open="removeTarget !== null"
             title="Remove channel"
-            :message="`Remove ${removeTarget?.name}? Alerts will stop being delivered to this Telegram chat.`"
+            :message="`Remove ${removeTarget?.name}? Alerts stop for this chat.`"
             confirm-label="Remove channel"
             :processing="removing"
             @update:open="removeTarget = null"

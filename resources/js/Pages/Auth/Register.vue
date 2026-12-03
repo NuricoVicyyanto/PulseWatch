@@ -19,7 +19,7 @@ function submit(): void {
 <template>
     <Head title="Create account" />
 
-    <AuthLayout title="Create your account" description="Start monitoring in minutes. Your first workspace is free.">
+    <AuthLayout title="Create your account" description="Free to start. No card required.">
         <form class="space-y-4" @submit.prevent="submit">
             <div>
                 <label for="name" class="pw-label">Full name</label>

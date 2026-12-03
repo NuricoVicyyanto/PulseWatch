@@ -72,7 +72,7 @@ const statusTabs = computed(() => [
     <Head title="Monitors" />
 
     <AppLayout>
-        <PageHeader title="Monitors" description="HTTP and REST API checks running on your schedule.">
+        <PageHeader title="Monitors" description="Website and API health checks.">
             <template #actions>
                 <Link v-if="canManage" :href="`/workspaces/${slug}/monitors/create`" class="pw-btn-primary">
                     <AppIcon name="plus" class="h-4 w-4" />
@@ -159,7 +159,7 @@ const statusTabs = computed(() => [
             <EmptyState
                 v-else
                 title="No monitors found"
-                :description="filters.search || filters.status !== 'all' ? 'Try a different search or status filter.' : 'Create your first monitor to start measuring uptime and response time.'"
+                :description="filters.search || filters.status !== 'all' ? 'Try another filter.' : 'Create your first monitor.'"
                 icon="monitor"
             >
                 <Link v-if="canManage && !filters.search && filters.status === 'all'" :href="`/workspaces/${slug}/monitors/create`" class="pw-btn-primary">

@@ -110,7 +110,7 @@ function revoke(invitation: InvitationRow): void {
     <Head title="Team members" />
 
     <AppLayout>
-        <PageHeader title="Team members" description="Manage workspace access and roles. Owners retain final control.">
+        <PageHeader title="Team members" description="Access and roles.">
             <template #actions>
                 <button v-if="canManage" type="button" class="pw-btn-primary" @click="inviteOpen = true">
                     <AppIcon name="plus" class="h-4 w-4" />
@@ -183,7 +183,7 @@ function revoke(invitation: InvitationRow): void {
                                         <AppIcon name="trash" class="h-4 w-4" />
                                     </button>
                                 </div>
-                                <span v-else class="text-[11.5px] text-slate-400">—</span>
+                                <span v-else class="text-[11.5px] text-slate-400">-</span>
                             </td>
                         </tr>
                     </tbody>
@@ -225,7 +225,7 @@ function revoke(invitation: InvitationRow): void {
           </div>
         </section>
 
-        <Modal v-model:open="inviteOpen" title="Invite a member" description="They will receive an email with a secure accept link." width="sm">
+        <Modal v-model:open="inviteOpen" title="Invite a member" description="They receive an email invite." width="sm">
             <form class="space-y-4" @submit.prevent="invite">
                 <div>
                     <label class="pw-label" for="invite-email">Email address</label>
@@ -248,7 +248,7 @@ function revoke(invitation: InvitationRow): void {
         <ConfirmDialog
             :open="removeTarget !== null"
             title="Remove member"
-            :message="`Remove ${removeTarget?.name} from this workspace? They will lose access immediately.`"
+            :message="`Remove ${removeTarget?.name}? Access ends now.`"
             confirm-label="Remove member"
             :processing="removing"
             @update:open="removeTarget = null"

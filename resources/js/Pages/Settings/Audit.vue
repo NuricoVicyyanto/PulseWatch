@@ -32,7 +32,7 @@ function filter(action: string): void {
 
 function metadataLabel(metadata: Record<string, unknown> | null): string {
     if (!metadata || Object.keys(metadata).length === 0) {
-        return '—';
+        return '-';
     }
 
     return Object.entries(metadata)
@@ -45,7 +45,7 @@ function metadataLabel(metadata: Record<string, unknown> | null): string {
     <Head title="Audit logs" />
 
     <AppLayout>
-        <PageHeader title="Audit logs" description="Sensitive workspace actions, actors and request context.">
+        <PageHeader title="Audit logs" description="Sensitive actions.">
             <template #actions>
                 <Link :href="`/workspaces/${slug}/settings`" class="pw-btn-secondary">
                     <AppIcon name="arrow-left" class="h-4 w-4" />
@@ -79,7 +79,7 @@ function metadataLabel(metadata: Record<string, unknown> | null): string {
                             <td class="pw-td font-mono text-[11.5px] text-slate-800">{{ log.action }}</td>
                             <td class="pw-td">{{ log.actor }}</td>
                             <td class="pw-td max-w-[26rem] truncate text-[11.5px] text-slate-500" :title="metadataLabel(log.metadata)">{{ metadataLabel(log.metadata) }}</td>
-                            <td class="pw-td font-mono text-[11px] text-slate-500">{{ log.ip_address ?? '—' }}</td>
+                            <td class="pw-td font-mono text-[11px] text-slate-500">{{ log.ip_address ?? '-' }}</td>
                             <td class="pw-td text-right text-[12px] text-slate-500">{{ formatDateTime(log.created_at) }}</td>
                         </tr>
                     </tbody>

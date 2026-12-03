@@ -25,7 +25,7 @@ function submit(): void {
 <template>
     <Head title="Sign in" />
 
-    <AuthLayout title="Sign in to PulseWatch" description="Monitor availability, incidents and response times from a single dashboard.">
+    <AuthLayout title="Sign in to PulseWatch" description="Monitor uptime, incidents and latency.">
         <div v-if="status" class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-700">
             {{ status }}
         </div>

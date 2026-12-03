@@ -2,7 +2,7 @@
 
 All planned application phases are implemented. The remaining items are external integrations or scale work that require a provider decision or production traffic data.
 
-## Phase 1 — Foundation ✅
+## Phase 1: Foundation ✅
 
 - [x] Laravel 12 + PHP 8.3, native toolchain.
 - [x] PostgreSQL and Redis configured natively (no Docker).
@@ -11,7 +11,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] Config for plans, queues, retention, SSL thresholds and SSRF rules.
 - [x] Health checks, security headers, tests and documentation.
 
-## Phase 2 — Authentication and workspaces ✅
+## Phase 2: Authentication and workspaces ✅
 
 - [x] Registration, login, logout, email verification, password reset.
 - [x] Profile and password settings.
@@ -22,7 +22,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] Owner protection from admin demotion/removal; explicit ownership transfer.
 - [x] Workspace isolation tests.
 
-## Phase 3 — Monitor management ✅
+## Phase 3: Monitor management ✅
 
 - [x] Monitor CRUD, pause/resume, run-now.
 - [x] Methods, headers, body, expected status/content, timeout, interval, thresholds.
@@ -32,7 +32,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] IP pinning, redirect revalidation, redirect cap, response size cap.
 - [x] SSRF test suite.
 
-## Phase 4 — Monitoring engine ✅
+## Phase 4: Monitoring engine ✅
 
 - [x] Queue-based checks on the `monitoring` queue.
 - [x] Scheduler dispatch with per-monitor Redis locks and atomic claiming.
@@ -41,7 +41,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] Job retries/timeout and structured logs.
 - [x] Retention command.
 
-## Phase 5 — Incident management ✅
+## Phase 5: Incident management ✅
 
 - [x] Failure and recovery thresholds.
 - [x] Unique active incident per monitor via partial unique index.
@@ -49,7 +49,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] Incident timeline, error details and resolution history.
 - [x] Acknowledge and lifecycle tests.
 
-## Phase 6 — Notifications ✅
+## Phase 6: Notifications ✅
 
 - [x] Email and Telegram channels.
 - [x] Queued delivery, retries and logs.
@@ -57,7 +57,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] Down, recovering, operational, incident created/resolved, SSL expiry.
 - [x] Encrypted Telegram credentials; no secrets in frontend or logs.
 
-## Phase 7 — Dashboard and analytics ✅
+## Phase 7: Dashboard and analytics ✅
 
 - [x] Real overview metrics and active incidents.
 - [x] Uptime and response-time charts.
@@ -65,7 +65,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] 7/30/90-day ranges with SQL aggregation.
 - [x] Paginated monitoring history and indexes.
 
-## Phase 8 — Advanced features ✅
+## Phase 8: Advanced features ✅
 
 - [x] SSL inspection, issuer/expiry display and alerts.
 - [x] Public status pages with sanitized presentation.
@@ -76,7 +76,7 @@ All planned application phases are implemented. The remaining items are external
 - [x] Audit logs.
 - [x] System administration.
 
-## Phase 9 — Production readiness ✅
+## Phase 9: Production readiness ✅
 
 - [x] Security review and SSRF/authorization tests.
 - [x] Aggregate queries and database indexes.

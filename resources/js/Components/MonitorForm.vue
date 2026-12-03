@@ -69,7 +69,7 @@ function submit(): void {
     <form class="space-y-6" @submit.prevent="submit">
         <section class="pw-card p-5">
             <h2 class="text-[14px] font-semibold text-slate-900">Monitor basics</h2>
-            <p class="mt-0.5 text-[12px] text-slate-500">What to check and where it lives.</p>
+            <p class="mt-0.5 text-[12px] text-slate-500">Target and type.</p>
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
@@ -100,7 +100,7 @@ function submit(): void {
                     <input id="url" v-model="form.url" type="url" required class="pw-input font-mono text-[12.5px]" :class="{ 'pw-input-error': form.errors.url }" placeholder="https://api.example.com/health" />
                     <p v-if="form.errors.url" class="pw-error">{{ form.errors.url }}</p>
                     <p class="mt-1.5 text-[11.5px] text-slate-500">
-                        Private, loopback, link-local and cloud metadata addresses are blocked by the SSRF guard.
+                        Private and metadata addresses are blocked.
                     </p>
                 </div>
             </div>
@@ -110,7 +110,7 @@ function submit(): void {
             <div class="flex items-start justify-between">
                 <div>
                     <h2 class="text-[14px] font-semibold text-slate-900">Request</h2>
-                    <p class="mt-0.5 text-[12px] text-slate-500">Optional headers and body. Credentials are encrypted at rest.</p>
+                    <p class="mt-0.5 text-[12px] text-slate-500">Headers and body. Encrypted at rest.</p>
                 </div>
                 <button type="button" class="pw-btn-secondary !px-2.5 !py-1.5 text-[12px]" @click="addHeader">
                     <AppIcon name="plus" class="h-3.5 w-3.5" />
@@ -130,7 +130,7 @@ function submit(): void {
             </div>
 
             <p v-else class="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-[12px] text-slate-500">
-                No custom headers. Add one for authenticated APIs.
+                No headers.
             </p>
 
             <div v-if="hasBody" class="mt-4">
@@ -142,7 +142,7 @@ function submit(): void {
 
         <section class="pw-card p-5">
             <h2 class="text-[14px] font-semibold text-slate-900">Assertions</h2>
-            <p class="mt-0.5 text-[12px] text-slate-500">When is a response considered healthy?</p>
+            <p class="mt-0.5 text-[12px] text-slate-500">Success criteria.</p>
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
@@ -161,7 +161,7 @@ function submit(): void {
 
         <section class="pw-card p-5">
             <h2 class="text-[14px] font-semibold text-slate-900">Schedule &amp; reliability</h2>
-            <p class="mt-0.5 text-[12px] text-slate-500">Your plan requires an interval of at least {{ minInterval }} minute(s).</p>
+            <p class="mt-0.5 text-[12px] text-slate-500">Minimum interval: {{ minInterval }} minute(s).</p>
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div>

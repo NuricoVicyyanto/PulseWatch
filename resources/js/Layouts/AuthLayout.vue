@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AppIcon from '@/Components/AppIcon.vue';
+import BrandLogo from '@/Components/BrandLogo.vue';
 import FlashMessages from '@/Components/FlashMessages.vue';
 
 defineProps<{
@@ -15,20 +15,17 @@ defineProps<{
             <div class="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-500/20 blur-3xl" />
             <div class="absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-brand-600/10 blur-3xl" />
 
-            <Link href="/" class="relative flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-white">
-                    <AppIcon name="activity" class="h-5 w-5" />
-                </span>
-                <span class="text-[16px] font-semibold tracking-tight text-white">PulseWatch</span>
+            <Link href="/" class="relative flex items-center">
+                <BrandLogo variant="dark" size="lg" />
             </Link>
 
             <div class="relative mt-auto">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-300">Reliability, simplified</p>
                 <h2 class="mt-4 max-w-md text-[32px] font-semibold leading-[1.15] tracking-tight text-white">
-                    Know the moment your service stops working.
+                    Know when your service goes down.
                 </h2>
                 <p class="mt-4 max-w-sm text-[13.5px] leading-relaxed text-slate-400">
-                    Uptime, response time, incidents, SSL expiry and public status pages — one dashboard for every website and API you run.
+                    Uptime, latency, incidents and status pages in one dashboard.
                 </p>
 
                 <div class="mt-8 grid max-w-sm grid-cols-2 gap-3">
@@ -43,16 +40,13 @@ defineProps<{
                 </div>
             </div>
 
-            <p class="relative mt-10 text-[11.5px] text-slate-500">Native Laravel, PostgreSQL and Redis. No containers required.</p>
+            <p class="relative mt-10 text-[11.5px] text-slate-500">Laravel, PostgreSQL and Redis.</p>
         </aside>
 
         <main class="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
             <div class="w-full max-w-md">
-                <Link href="/" class="mb-8 flex items-center gap-2.5 lg:hidden">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white">
-                        <AppIcon name="activity" class="h-5 w-5" />
-                    </span>
-                    <span class="text-[16px] font-semibold text-slate-900">PulseWatch</span>
+                <Link href="/" class="mb-8 flex items-center lg:hidden">
+                    <BrandLogo size="lg" />
                 </Link>
 
                 <h1 class="text-[24px] font-semibold tracking-tight text-slate-900">{{ title }}</h1>

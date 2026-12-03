@@ -1,24 +1,26 @@
+<p><img src="public/brand/logo-mark.svg" width="44" height="44" alt="PulseWatch"></p>
+
 # PulseWatch
 
 PulseWatch is a production-oriented SaaS platform for monitoring websites and REST APIs: uptime checks, response times, SSL expiry, incidents, email/Telegram alerts, analytics, public status pages, workspaces, RBAC and subscription limits.
 
-Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4, PostgreSQL and Redis**. Every service runs natively on the host — **no Docker, no containers**.
+Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4, PostgreSQL and Redis**. Every service runs natively on the host. No Docker or containers.
 
 ## Feature overview
 
-- **Authentication** — registration, login/logout, email verification, password reset, profile and password settings, session regeneration, login rate limiting.
-- **Workspaces and RBAC** — multiple workspaces, invitations, Owner/Admin/Member/Viewer roles, server-side policies, ownership protection, workspace switching.
-- **Monitors** — create, edit, pause, resume, delete, run now; HTTP methods, headers, body, expected status/content, timeout, interval, failure/recovery thresholds; encrypted headers and bodies.
-- **Monitoring engine** — queue-based `CheckMonitor` jobs, Redis locks, atomic due-monitor claiming, scheduler, retries, response-time capture, SSL inspection, structured logs.
-- **SSRF protection** — centralized URL validator with DNS resolution, private/loopback/link-local/metadata blocking, IP pinning, redirect revalidation and response size cap.
-- **Incidents** — threshold detection, single active incident per monitor (partial unique index), timeline, acknowledgement, recovery and resolution, duplicate prevention.
-- **Notifications** — email and Telegram, per-event workspace toggles and per-user delivery preferences, queued retries, delivery logs, encrypted Telegram credentials.
-- **SSL monitoring** — expiry, issuer and remaining days on monitor pages, scheduled expiry alerts.
-- **Dashboard and analytics** — live metrics, uptime/response charts, incident frequency, per-monitor breakdowns, 7/30/90-day ranges.
-- **Public status pages** — custom name/slug, selected monitors, sanitized status and uptime, incident history, scheduled maintenance announcements.
-- **Subscriptions** — seeded plans (Free/Starter/Business/Agency), monitor and interval enforcement, upgrade/downgrade, usage display, invoice history, modular payment gateway interface.
-- **Audit logs** — sensitive workspace actions with actor, IP and metadata.
-- **System administration** — platform stats, user/workspace listings, administrator toggles.
+- **Authentication**: registration, login/logout, email verification, password reset, profile and password settings, session regeneration, login rate limiting.
+- **Workspaces and RBAC**: multiple workspaces, invitations, Owner/Admin/Member/Viewer roles, server-side policies, ownership protection, workspace switching.
+- **Monitors**: create, edit, pause, resume, delete, run now; HTTP methods, headers, body, expected status/content, timeout, interval, failure/recovery thresholds; encrypted headers and bodies.
+- **Monitoring engine**: queue-based `CheckMonitor` jobs, Redis locks, atomic due-monitor claiming, scheduler, retries, response-time capture, SSL inspection, structured logs.
+- **SSRF protection**: centralized URL validator with DNS resolution, private/loopback/link-local/metadata blocking, IP pinning, redirect revalidation and response size cap.
+- **Incidents**: threshold detection, single active incident per monitor (partial unique index), timeline, acknowledgement, recovery and resolution, duplicate prevention.
+- **Notifications**: email and Telegram, per-event workspace toggles and per-user delivery preferences, queued retries, delivery logs, encrypted Telegram credentials.
+- **SSL monitoring**: expiry, issuer and remaining days on monitor pages, scheduled expiry alerts.
+- **Dashboard and analytics**: live metrics, uptime/response charts, incident frequency, per-monitor breakdowns, 7/30/90-day ranges.
+- **Public status pages**: custom name/slug, selected monitors, sanitized status and uptime, incident history, scheduled maintenance announcements.
+- **Subscriptions**: seeded plans (Free/Starter/Business/Agency), monitor and interval enforcement, upgrade/downgrade, usage display, invoice history, modular payment gateway interface.
+- **Audit logs**: sensitive workspace actions with actor, IP and metadata.
+- **System administration**: platform stats, user/workspace listings, administrator toggles.
 
 ## Stack
 
@@ -93,10 +95,10 @@ php artisan schedule:work
 
 Useful endpoints:
 
-- `/` — workspace dashboard (redirects to login/demo workspace)
-- `/health` — PostgreSQL and Redis health JSON
-- `/status/{slug}` — public status page
-- `/admin` — system administration (administrators only)
+- `/` - workspace dashboard (redirects to login/demo workspace)
+- `/health` - PostgreSQL and Redis health JSON
+- `/status/{slug}` - public status page
+- `/admin` - system administration (administrators only)
 
 ## Monitoring lifecycle
 

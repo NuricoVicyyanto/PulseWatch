@@ -75,7 +75,7 @@ const eventTone: Record<string, string> = {
             <section class="pw-card lg:col-span-2">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="text-[14px] font-semibold text-slate-900">Timeline</h2>
-                    <p class="mt-0.5 text-[12px] text-slate-500">Detection, recovery progress and resolution.</p>
+                    <p class="mt-0.5 text-[12px] text-slate-500">Detection and recovery.</p>
                 </div>
 
                 <ol class="relative space-y-5 px-5 py-5">

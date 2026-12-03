@@ -276,7 +276,7 @@ class DemoSeeder extends Seeder
                 'title' => 'Scheduled database maintenance',
             ],
             [
-                'body' => 'We will perform routine PostgreSQL maintenance on Saturday from 02:00 to 04:00 UTC. Brief failover events may occur.',
+                'body' => 'PostgreSQL maintenance Saturday 02:00 to 04:00 UTC. Brief failover may occur.',
                 'type' => 'maintenance',
                 'is_published' => true,
                 'starts_at' => now()->subHour(),

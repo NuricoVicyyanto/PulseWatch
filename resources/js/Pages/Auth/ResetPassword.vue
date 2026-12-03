@@ -21,7 +21,7 @@ function submit(): void {
 <template>
     <Head title="Choose a new password" />
 
-    <AuthLayout title="Choose a new password" description="Use at least eight characters and avoid reused credentials.">
+    <AuthLayout title="Choose a new password" description="Use at least eight characters.">
         <form class="space-y-4" @submit.prevent="submit">
             <div>
                 <label for="email" class="pw-label">Email address</label>

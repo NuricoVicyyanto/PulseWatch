@@ -173,7 +173,7 @@ const hasData = computed(() => values.value.length > 0);
         </div>
 
         <div v-else class="flex h-40 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50">
-            <p class="text-[12px] text-slate-500">Not enough data yet. Checks will populate this chart.</p>
+            <p class="text-[12px] text-slate-500">No data yet.</p>
         </div>
     </div>
 </template>

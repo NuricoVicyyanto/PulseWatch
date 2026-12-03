@@ -131,7 +131,7 @@ function destroy(): void {
             <div class="pw-card p-5">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Latest response</p>
                 <p class="mt-2 text-[26px] font-semibold leading-none text-slate-900">{{ formatMs(results.data[0]?.response_time_ms) }}</p>
-                <p class="mt-2 text-[12px] text-slate-500">HTTP {{ results.data[0]?.status_code ?? '—' }}</p>
+                <p class="mt-2 text-[12px] text-slate-500">HTTP {{ results.data[0]?.status_code ?? '-' }}</p>
             </div>
         </section>
 
@@ -139,7 +139,7 @@ function destroy(): void {
             <section class="pw-card lg:col-span-2">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="text-[14px] font-semibold text-slate-900">Check history</h2>
-                    <p class="mt-0.5 text-[12px] text-slate-500">Most recent checks first.</p>
+                    <p class="mt-0.5 text-[12px] text-slate-500">Latest first.</p>
                 </div>
 
                 <div v-if="results.data.length" class="overflow-x-auto">
@@ -156,7 +156,7 @@ function destroy(): void {
                         <tbody class="divide-y divide-slate-100">
                             <tr v-for="result in results.data" :key="result.id" class="hover:bg-slate-50/60">
                                 <td class="pw-td"><StatusBadge :status="statusTone(result.status)" /></td>
-                                <td class="pw-td font-mono text-[12px]">{{ result.status_code ?? '—' }}</td>
+                                <td class="pw-td font-mono text-[12px]">{{ result.status_code ?? '-' }}</td>
                                 <td class="pw-td">{{ formatMs(result.response_time_ms) }}</td>
                                 <td class="pw-td max-w-[18rem] truncate text-[12px] text-slate-500" :title="result.error_message ?? ''">
                                     {{ result.error_message ?? 'Response matched expectations' }}
@@ -167,7 +167,7 @@ function destroy(): void {
                     </table>
                 </div>
 
-                <div v-else class="px-5 py-10 text-center text-[13px] text-slate-500">No checks recorded yet. Run a check or wait for the scheduler.</div>
+                <div v-else class="px-5 py-10 text-center text-[13px] text-slate-500">No checks yet.</div>
 
                 <Pagination :paginator="results" />
             </section>
@@ -229,7 +229,7 @@ function destroy(): void {
                         <p class="mt-1 truncate text-[12px] text-slate-500">Issuer: {{ monitor.ssl_issuer ?? 'Unknown' }}</p>
                     </div>
 
-                    <p v-else class="mt-3 text-[12.5px] text-slate-500">The certificate will be recorded on the next successful HTTPS check.</p>
+                    <p v-else class="mt-3 text-[12.5px] text-slate-500">Recorded on the next HTTPS check.</p>
                 </section>
 
                 <section class="pw-card">
@@ -255,7 +255,7 @@ function destroy(): void {
         <ConfirmDialog
             :open="confirmDelete"
             title="Delete monitor"
-            :message="`Delete “${monitor.name}”? All check history and incidents for this monitor will be removed.`"
+            :message="`Delete “${monitor.name}”? History will be removed.`"
             confirm-label="Delete monitor"
             :processing="deleting"
             @update:open="confirmDelete = $event"

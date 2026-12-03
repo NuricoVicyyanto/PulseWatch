@@ -1,0 +1,10 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PulseWatch">
+    <defs>
+        <linearGradient id="pw-mark" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#10B981"/>
+            <stop offset="1" stop-color="#047857"/>
+        </linearGradient>
+    </defs>
+    <rect width="40" height="40" rx="10" fill="url(#pw-mark)"/>
+    <path d="M8 20.5H13.4L16.1 13.6L21.3 27L24.1 20.5H32" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -56,7 +56,7 @@ async function copy(url: string): Promise<void> {
     <Head title="Status pages" />
 
     <AppLayout>
-        <PageHeader title="Status pages" description="Public, read-only availability pages for your customers.">
+        <PageHeader title="Status pages" description="Public availability pages.">
             <template #actions>
                 <Link v-if="canManage" :href="`/workspaces/${slug}/status-pages/create`" class="pw-btn-primary">
                     <AppIcon name="plus" class="h-4 w-4" />
@@ -113,7 +113,7 @@ async function copy(url: string): Promise<void> {
         <section v-else class="mt-6 pw-card">
             <EmptyState
                 title="No status pages yet"
-                description="Publish a status page to share uptime and incident history with your customers without exposing monitor configuration."
+                description="Share uptime and incidents. Configuration stays private."
                 icon="globe"
             >
                 <Link v-if="canManage" :href="`/workspaces/${slug}/status-pages/create`" class="pw-btn-primary">
@@ -126,7 +126,7 @@ async function copy(url: string): Promise<void> {
         <ConfirmDialog
             :open="target !== null"
             title="Delete status page"
-            :message="`Delete “${target?.name}”? The public URL will stop working immediately.`"
+            :message="`Delete “${target?.name}”? Public URL stops working.`"
             confirm-label="Delete status page"
             :processing="deleting"
             @update:open="target = null"

@@ -30,7 +30,7 @@ const slug = computed(() => page.props.currentWorkspace?.slug ?? '');
 
         <PageHeader
             title="New monitor"
-            :description="`Configure an HTTP check. ${monitorsUsed} of ${monitorLimit} monitors used on this plan.`"
+            :description="`Configure the check. ${monitorsUsed} of ${monitorLimit} monitors used.`"
         />
 
         <div class="mt-6 max-w-4xl">

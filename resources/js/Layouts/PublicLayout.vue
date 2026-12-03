@@ -24,9 +24,7 @@ function statusLabel(value: string): string {
         <header class="border-b border-slate-200 bg-white">
             <div class="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
                 <div class="flex items-center gap-2.5">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-                        <AppIcon name="activity" class="h-4.5 w-4.5" />
-                    </span>
+                    <img src="/brand/logo-mark.svg" class="h-8 w-8" alt="" />
                     <span class="text-[15px] font-semibold tracking-tight text-slate-900">{{ pageName }}</span>
                 </div>
                 <span class="text-[11.5px] text-slate-400">Live availability</span>
@@ -89,7 +87,7 @@ function statusLabel(value: string): string {
                         </div>
 
                         <div v-if="showUptime" class="text-right">
-                            <p class="text-[13px] font-semibold text-slate-900">{{ monitor.uptime === null ? '—' : `${monitor.uptime.toFixed(2)}%` }}</p>
+                            <p class="text-[13px] font-semibold text-slate-900">{{ monitor.uptime === null ? '-' : `${monitor.uptime.toFixed(2)}%` }}</p>
                             <p class="text-[11px] text-slate-500">90-day uptime</p>
                         </div>
                     </li>
@@ -115,7 +113,7 @@ function statusLabel(value: string): string {
                         </div>
                         <p class="mt-1 text-[12px] text-slate-500">
                             {{ new Date(incident.started_at).toLocaleString() }}
-                            <template v-if="incident.resolved_at"> — resolved {{ new Date(incident.resolved_at).toLocaleString() }}</template>
+                            <template v-if="incident.resolved_at">, resolved {{ new Date(incident.resolved_at).toLocaleString() }}</template>
                         </p>
                     </li>
                 </ul>

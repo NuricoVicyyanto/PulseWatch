@@ -52,7 +52,7 @@ const severityTone: Record<string, string> = {
     <Head title="Incidents" />
 
     <AppLayout>
-        <PageHeader title="Incidents" description="Automatically detected failures, recovery progress and resolution history." />
+        <PageHeader title="Incidents" description="Detected failures and recovery." />
 
         <section class="mt-6 pw-card overflow-hidden">
             <div class="flex items-center gap-1 border-b border-slate-200 p-3">
@@ -111,7 +111,7 @@ const severityTone: Record<string, string> = {
             <EmptyState
                 v-else
                 title="No incidents here"
-                :description="filters.status === 'active' ? 'No unresolved incidents. Every monitor is within its thresholds.' : 'Incidents appear automatically when a monitor crosses its failure threshold.'"
+                :description="filters.status === 'active' ? 'No active incidents.' : 'Incidents appear after repeated failures.'"
                 icon="alert"
             />
 

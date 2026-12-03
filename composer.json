@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "pulsewatch/pulsewatch",
     "type": "project",
-    "description": "PulseWatch — SaaS website and API monitoring platform.",
+    "description": "PulseWatch: SaaS website and API monitoring platform.",
     "keywords": ["laravel", "inertia", "monitoring", "uptime", "saas"],
     "license": "MIT",
     "require": {

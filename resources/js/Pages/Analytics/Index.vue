@@ -29,7 +29,7 @@ const responseSeries = computed(() => props.series.map((point) => ({ date: point
     <Head title="Analytics" />
 
     <AppLayout>
-        <PageHeader title="Analytics" description="Uptime, latency and incident trends for this workspace.">
+        <PageHeader title="Analytics" description="Uptime, latency and incidents.">
             <template #actions>
                 <div class="flex items-center rounded-lg border border-slate-200 bg-white p-0.5">
                     <Link
@@ -48,7 +48,7 @@ const responseSeries = computed(() => props.series.map((point) => ({ date: point
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard label="Uptime" :value="formatPercent(overview.uptime)" icon="activity" tone="success" :hint="`${overview.checks.toLocaleString()} checks`" />
-            <MetricCard label="Avg response" :value="formatMs(overview.avg_response_ms)" icon="chart" tone="neutral" hint="Across all monitors" />
+            <MetricCard label="Avg response" :value="formatMs(overview.avg_response_ms)" icon="chart" tone="neutral" hint="All monitors" />
             <MetricCard label="Active incidents" :value="overview.incidents" icon="alert" :tone="overview.incidents > 0 ? 'danger' : 'neutral'" hint="Unresolved right now" />
             <MetricCard label="Down monitors" :value="overview.down" icon="monitor" :tone="overview.down > 0 ? 'danger' : 'neutral'" :hint="`${overview.operational} operational`" />
         </section>
@@ -56,13 +56,13 @@ const responseSeries = computed(() => props.series.map((point) => ({ date: point
         <div class="mt-6 grid gap-6 lg:grid-cols-2">
             <section class="pw-card p-5">
                 <h2 class="text-[14px] font-semibold text-slate-900">Uptime history</h2>
-                <p class="mt-0.5 text-[12px] text-slate-500">Daily availability percentage.</p>
+                <p class="mt-0.5 text-[12px] text-slate-500">Daily availability.</p>
                 <div class="mt-4"><LineChart :data="uptimeSeries" suffix="%" :min="0" :max="100" /></div>
             </section>
 
             <section class="pw-card p-5">
                 <h2 class="text-[14px] font-semibold text-slate-900">Response time</h2>
-                <p class="mt-0.5 text-[12px] text-slate-500">Daily average latency.</p>
+                <p class="mt-0.5 text-[12px] text-slate-500">Daily average.</p>
                 <div class="mt-4"><LineChart :data="responseSeries" color="#0ea5e9" suffix=" ms" /></div>
             </section>
         </div>

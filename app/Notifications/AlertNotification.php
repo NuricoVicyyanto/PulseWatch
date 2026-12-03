@@ -43,6 +43,6 @@ class AlertNotification extends Notification
             $mail->action('Open PulseWatch', $this->actionUrl);
         }
 
-        return $mail->salutation('— The PulseWatch team');
+        return $mail->salutation('PulseWatch');
     }
 }

@@ -1,6 +1,6 @@
 export function formatDateTime(value: string | null | undefined): string {
     if (!value) {
-        return '—';
+        return '-';
     }
 
     return new Intl.DateTimeFormat('en', {
@@ -11,7 +11,7 @@ export function formatDateTime(value: string | null | undefined): string {
 
 export function formatDate(value: string | null | undefined): string {
     if (!value) {
-        return '—';
+        return '-';
     }
 
     return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value));
@@ -56,7 +56,7 @@ export function relativeTime(value: string | null | undefined): string {
 
 export function formatMs(value: number | null | undefined): string {
     if (value === null || value === undefined) {
-        return '—';
+        return '-';
     }
 
     return `${Math.round(value)} ms`;
@@ -64,7 +64,7 @@ export function formatMs(value: number | null | undefined): string {
 
 export function formatPercent(value: number | null | undefined, digits = 2): string {
     if (value === null || value === undefined) {
-        return '—';
+        return '-';
     }
 
     return `${value.toFixed(digits)}%`;

@@ -14,7 +14,7 @@ function submit(): void {
 <template>
     <Head title="Create workspace" />
 
-    <AuthLayout title="Create a workspace" description="Workspaces isolate monitors, team members, alerts and billing.">
+    <AuthLayout title="Create a workspace" description="Keep monitors, members and billing separate.">
         <div v-if="hasWorkspaces" class="mb-5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[12.5px] text-slate-600">
             You can switch between workspaces at any time from the sidebar.
         </div>
@@ -33,7 +33,7 @@ function submit(): void {
                     placeholder="Acme Cloud"
                 />
                 <p v-if="form.errors.name" class="pw-error">{{ form.errors.name }}</p>
-                <p class="mt-1.5 text-[11.5px] text-slate-500">A URL-friendly slug is generated automatically.</p>
+                <p class="mt-1.5 text-[11.5px] text-slate-500">Generated automatically.</p>
             </div>
 
             <button type="submit" class="pw-btn-primary w-full" :disabled="form.processing">

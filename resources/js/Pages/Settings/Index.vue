@@ -62,7 +62,7 @@ const tabs = [
     <Head title="Settings" />
 
     <AppLayout>
-        <PageHeader title="Settings" description="Workspace configuration, your profile and account security.">
+        <PageHeader title="Settings" description="Workspace and account settings.">
             <template #actions>
                 <Link v-if="canAudit" :href="`/workspaces/${slug}/audit-logs`" class="pw-btn-secondary">
                     <AppIcon name="shield" class="h-4 w-4" />
@@ -126,7 +126,7 @@ const tabs = [
                     <section v-if="canManage" class="pw-card border-red-200 p-5">
                         <h2 class="text-[14px] font-semibold text-red-700">Danger zone</h2>
                         <p class="mt-1 max-w-xl text-[12.5px] leading-relaxed text-slate-500">
-                            Deleting this workspace permanently removes monitors, results, incidents, status pages and subscriptions. This action cannot be undone.
+                            Deleting this workspace removes monitors, history, incidents and status pages. This cannot be undone.
                         </p>
                         <button type="button" class="pw-btn-danger mt-4" @click="confirmDelete = true">
                             <AppIcon name="trash" class="h-4 w-4" />

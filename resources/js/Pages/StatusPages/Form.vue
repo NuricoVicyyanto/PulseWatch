@@ -122,7 +122,7 @@ function submit(): void {
 
         <PageHeader
             :title="page ? 'Edit status page' : 'New status page'"
-            description="Choose which monitors to publish. Configuration, headers and error details stay private."
+            description="Pick monitors. Private data stays hidden."
         />
 
         <form class="mt-6 grid max-w-4xl gap-6 lg:grid-cols-3" @submit.prevent="submit">
@@ -207,7 +207,7 @@ function submit(): void {
                         </div>
                         <div class="sm:col-span-2">
                             <label class="pw-label" for="announcement-body">Message</label>
-                            <textarea id="announcement-body" v-model="announcementForm.body" rows="2" required class="pw-input" :class="{ 'pw-input-error': announcementForm.errors.body }" placeholder="We will perform maintenance on Saturday 02:00–04:00 UTC." />
+                            <textarea id="announcement-body" v-model="announcementForm.body" rows="2" required class="pw-input" :class="{ 'pw-input-error': announcementForm.errors.body }" placeholder="Maintenance Saturday 02:00 to 04:00 UTC." />
                             <p v-if="announcementForm.errors.body" class="pw-error">{{ announcementForm.errors.body }}</p>
                         </div>
                         <div>
@@ -229,7 +229,7 @@ function submit(): void {
                         </div>
                         <label class="flex items-center gap-2 self-end pb-2 text-[12px] text-slate-600">
                             <input v-model="announcementForm.is_published" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-                            Publish immediately
+                            Publish now
                         </label>
                         <button type="submit" class="pw-btn-secondary sm:col-span-2" :disabled="announcementForm.processing">
                             {{ announcementForm.processing ? 'Publishing…' : 'Add announcement' }}
