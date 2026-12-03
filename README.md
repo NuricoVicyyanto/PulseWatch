@@ -23,7 +23,7 @@ Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4,
 - **Maintenance windows**: suppress incidents and alerts during planned work per monitor.
 - **Onboarding**: new accounts get a free workspace and a three-step setup panel.
 - **Audit logs**: sensitive workspace actions with actor, IP and metadata.
-- **System administration**: platform stats, user/workspace listings, administrator toggles.
+- **System administration**: superadmins manage every account and workspace, suspend or delete users, send password resets, grant admin access and open any workspace.
 
 ## Stack
 
@@ -131,7 +131,7 @@ schedule:work → monitors:dispatch (every minute)
 ## Testing and quality
 
 ```bash
-php artisan test          # 80 tests, feature + unit, PostgreSQL
+php artisan test          # 89 tests, feature + unit, PostgreSQL
 ./vendor/bin/pint --test  # PSR-12 / Laravel formatting
 npm run typecheck         # vue-tsc
 npm run build             # production assets

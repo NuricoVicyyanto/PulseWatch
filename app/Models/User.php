@@ -22,6 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
         'is_admin',
+        'is_suspended',
         'email_verified_at',
     ];
 
@@ -36,6 +37,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'is_suspended' => 'boolean',
         ];
     }
 
@@ -75,6 +77,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function roleIn(Workspace $workspace): ?WorkspaceRole
     {
+        if ($this->is_admin) {
+            return WorkspaceRole::Owner;
+        }
+
         if ($workspace->owner_id === $this->id) {
             return WorkspaceRole::Owner;
         }

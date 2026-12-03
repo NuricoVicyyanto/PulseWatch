@@ -150,4 +150,8 @@ Route::middleware(['auth', 'verified', 'admin'])
     ->group(function (): void {
         Route::get('/', [AdminController::class, 'index'])->name('admin.index');
         Route::patch('users/{user}/admin', [AdminController::class, 'toggleAdmin'])->name('admin.users.toggle-admin');
+        Route::patch('users/{user}/suspend', [AdminController::class, 'toggleSuspension'])->name('admin.users.suspend');
+        Route::post('users/{user}/reset-password', [AdminController::class, 'resetPassword'])->name('admin.users.reset-password');
+        Route::delete('users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+        Route::delete('workspaces/{workspace}', [AdminController::class, 'destroyWorkspace'])->name('admin.workspaces.destroy');
     });

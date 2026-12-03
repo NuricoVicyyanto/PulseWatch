@@ -106,7 +106,8 @@ Names are configurable in `config/pulsewatch.php` and `.env`. Run workers indepe
 
 - Every workspace route uses `EnsureWorkspaceMember`; non-members receive 403.
 - Policies receive the acting user and the model's workspace:
-  - Owner: full control, billing, deletion, ownership transfer.
+  - Superadmin: platform owner. Opens every workspace, manages all users, can suspend or delete accounts and workspaces.
+  - Owner: full control of one workspace, ownership transfer.
   - Admin: monitors, status pages, team, notifications, audit logs.
   - Member: monitors, incidents, status pages.
   - Viewer: read-only.
