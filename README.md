@@ -13,7 +13,7 @@ Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4,
 - **Monitors**: create, edit, pause, resume, delete, run now; HTTP methods, headers, body, expected status/content, timeout, interval, failure/recovery thresholds; encrypted headers and bodies.
 - **Monitoring engine**: queue-based `CheckMonitor` jobs, Redis locks, atomic due-monitor claiming, scheduler, retries, response-time capture, SSL inspection, structured logs.
 - **SSRF protection**: centralized URL validator with DNS resolution, private/loopback/link-local/metadata blocking, IP pinning, redirect revalidation and response size cap.
-- **Incidents**: threshold detection, single active incident per monitor (partial unique index), timeline, acknowledgement, recovery and resolution, duplicate prevention.
+- **Incidents**: threshold detection, single active incident per monitor, timeline, acknowledgement, manual notes, recovery and resolution.
 - **Notifications**: email, Telegram and webhook (Slack, Discord, HTTP), per-event toggles, retries, delivery logs and encrypted credentials.
 - **SSL monitoring**: expiry, issuer and remaining days on monitor pages, scheduled expiry alerts.
 - **Dashboard and analytics**: live metrics, uptime/response charts, incident frequency, per-monitor breakdowns, 7/30/90-day ranges.
@@ -133,7 +133,7 @@ schedule:work → monitors:dispatch (every minute)
 ## Testing and quality
 
 ```bash
-php artisan test          # 78 tests, feature + unit, PostgreSQL
+php artisan test          # 80 tests, feature + unit, PostgreSQL
 ./vendor/bin/pint --test  # PSR-12 / Laravel formatting
 npm run typecheck         # vue-tsc
 npm run build             # production assets

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import PageHeader from '@/Components/PageHeader.vue';
@@ -23,19 +23,29 @@ const props = defineProps<{
         events: Array<{ id: string; type: string; message: string; occurred_at: string }>;
     };
     canAcknowledge: boolean;
+    canComment: boolean;
 }>();
 
 const page = usePage<SharedData>();
 const slug = computed(() => page.props.currentWorkspace?.slug ?? '');
+const noteForm = useForm({ message: '' });
 
 function acknowledge(): void {
     router.post(`/workspaces/${slug.value}/incidents/${props.incident.id}/acknowledge`, {}, { preserveScroll: true });
+}
+
+function addNote(): void {
+    noteForm.post(`/workspaces/${slug.value}/incidents/${props.incident.id}/notes`, {
+        preserveScroll: true,
+        onSuccess: () => noteForm.reset(),
+    });
 }
 
 const eventTone: Record<string, string> = {
     created: 'bg-red-500',
     recovering: 'bg-sky-500',
     resolved: 'bg-emerald-500',
+    note: 'bg-slate-400',
 };
 </script>
 
@@ -90,6 +100,15 @@ const eventTone: Record<string, string> = {
                         </div>
                     </li>
                 </ol>
+
+                <form v-if="canComment" class="border-t border-slate-200 px-5 py-4" @submit.prevent="addNote">
+                    <label class="pw-label" for="incident-note">Add note</label>
+                    <textarea id="incident-note" v-model="noteForm.message" rows="2" required maxlength="2000" class="pw-input" placeholder="Update for the team or customers." />
+                    <p v-if="noteForm.errors.message" class="pw-error">{{ noteForm.errors.message }}</p>
+                    <button type="submit" class="pw-btn-secondary mt-3" :disabled="noteForm.processing">
+                        {{ noteForm.processing ? 'Saving…' : 'Add note' }}
+                    </button>
+                </form>
             </section>
 
             <div class="space-y-6">

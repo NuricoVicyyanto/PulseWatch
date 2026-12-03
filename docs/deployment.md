@@ -67,6 +67,7 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 php artisan optimize
+php artisan pulsewatch:doctor
 ```
 
 Create the first administrator after registering the account:
@@ -170,6 +171,7 @@ Back up `.env` and `APP_KEY` to a secret manager. Monitor result binaries/assets
 
 ## Security checklist
 
+- [ ] `php artisan pulsewatch:doctor` reports no FAIL items.
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`.
 - [ ] HTTPS only, `SESSION_SECURE_COOKIE=true`, HSTS via the security header middleware.
 - [ ] Strong PostgreSQL and Redis passwords; bind both to localhost/private network.
@@ -179,6 +181,7 @@ Back up `.env` and `APP_KEY` to a secret manager. Monitor result binaries/assets
 - [ ] Log rotation and alerting on 5xx/queue failures.
 - [ ] Restrict `/admin` to administrators (enforced in the app) and protect the host account.
 - [ ] Review `config/pulsewatch.php` SSRF ranges for your infrastructure and add internal CIDRs you use.
+- [ ] CSP and HSTS are enabled automatically in production; verify with browser devtools.
 - [ ] Keep the monitoring egress path separate from management networks where possible.
 
 ## Scaling notes

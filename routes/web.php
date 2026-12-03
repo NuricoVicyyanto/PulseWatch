@@ -101,6 +101,7 @@ Route::middleware(['auth', 'verified', 'workspace'])
         Route::get('incidents', [IncidentController::class, 'index'])->name('incidents.index');
         Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
         Route::post('incidents/{incident}/acknowledge', [IncidentController::class, 'acknowledge'])->name('incidents.acknowledge');
+        Route::post('incidents/{incident}/notes', [IncidentController::class, 'storeNote'])->name('incidents.notes.store');
 
         Route::get('status-pages', [StatusPageController::class, 'index'])->name('status-pages.index');
         Route::get('status-pages/create', [StatusPageController::class, 'create'])->name('status-pages.create');

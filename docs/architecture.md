@@ -13,7 +13,7 @@ PulseWatch is a **modular monolith**: domains are separated by namespace and res
 | Monitor management | CRUD, validation, pause/resume, plan limits, agent assignment | `app/Http/Controllers/Workspaces/MonitorController.php` |
 | Monitoring engine | Scheduling, safe HTTP checks, retries, SSL | `app/Jobs`, `app/Services/Monitoring`, console commands |
 | Monitoring results | Persistence, history, retention | `MonitorResult`, prune command |
-| Incident management | Thresholds, lifecycle, timeline, duplicates, maintenance suppression | `IncidentManager`, `MaintenanceWindow` |
+| Incident management | Thresholds, lifecycle, timeline, manual notes, duplicates, maintenance suppression | `IncidentManager`, `MaintenanceWindow` |
 | Agents | Private-network checks, token auth, job polling | `Agent`, `AgentApiController`, `agent:run` |
 | Notification management | Email/Telegram/webhook, preferences, delivery logs | `NotificationService`, jobs, notifications |
 | Analytics | Uptime, latency and incident aggregates | `AnalyticsService` |

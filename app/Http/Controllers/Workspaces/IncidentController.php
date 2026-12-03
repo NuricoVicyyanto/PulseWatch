@@ -48,7 +48,7 @@ class IncidentController extends Controller
         ]);
     }
 
-    public function show(Workspace $workspace, Incident $incident): Response
+    public function show(Request $request, Workspace $workspace, Incident $incident): Response
     {
         $this->authorize('view', $incident);
         abort_unless($incident->workspace_id === $workspace->id, 404);
@@ -79,7 +79,8 @@ class IncidentController extends Controller
                     'occurred_at' => $event->occurred_at->toIso8601String(),
                 ]),
             ],
-            'canAcknowledge' => request()->user()->can('acknowledge', $incident) && $incident->isActive(),
+            'canAcknowledge' => $request->user()->can('acknowledge', $incident) && $incident->isActive(),
+            'canComment' => $request->user()->can('acknowledge', $incident),
         ]);
     }
 
@@ -96,5 +97,33 @@ class IncidentController extends Controller
         $audit->log('incident.acknowledged', $workspace, $incident);
 
         return back()->with('success', 'Incident acknowledged.');
+    }
+
+    public function storeNote(
+        Request $request,
+        Workspace $workspace,
+        Incident $incident,
+        AuditLogger $audit,
+    ): RedirectResponse {
+        $this->authorize('acknowledge', $incident);
+        abort_unless($incident->workspace_id === $workspace->id, 404);
+
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $incident->events()->create([
+            'type' => 'note',
+            'message' => $validated['message'],
+            'metadata' => [
+                'user_id' => $request->user()->id,
+                'user_name' => $request->user()->name,
+            ],
+            'occurred_at' => now(),
+        ]);
+
+        $audit->log('incident.note_added', $workspace, $incident);
+
+        return back()->with('success', 'Note added.');
     }
 }
