@@ -133,7 +133,7 @@ function submit(): void {
                     <div class="mt-4 space-y-4">
                         <div>
                             <label class="pw-label" for="name">Page name</label>
-                            <input id="name" v-model="form.name" type="text" required class="pw-input" :class="{ 'pw-input-error': form.errors.name }" placeholder="Acme Cloud Status" />
+                            <input id="name" v-model="form.name" type="text" required class="pw-input" :class="{ 'pw-input-error': form.errors.name }" placeholder="Company Status" />
                             <p v-if="form.errors.name" class="pw-error">{{ form.errors.name }}</p>
                         </div>
 
@@ -141,14 +141,14 @@ function submit(): void {
                             <label class="pw-label" for="slug">Public URL slug</label>
                             <div class="flex items-center gap-2">
                                 <span class="shrink-0 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 font-mono text-[11.5px] text-slate-500">/status/</span>
-                                <input id="slug" v-model="form.slug" type="text" required class="pw-input font-mono text-[12.5px]" :class="{ 'pw-input-error': form.errors.slug }" placeholder="acme-status" />
+                                <input id="slug" v-model="form.slug" type="text" required class="pw-input font-mono text-[12.5px]" :class="{ 'pw-input-error': form.errors.slug }" placeholder="company-status" />
                             </div>
                             <p v-if="form.errors.slug" class="pw-error">{{ form.errors.slug }}</p>
                         </div>
 
                         <div>
                             <label class="pw-label" for="description">Description</label>
-                            <textarea id="description" v-model="form.description" rows="3" class="pw-input" placeholder="Live availability for Acme Cloud products and APIs." />
+                            <textarea id="description" v-model="form.description" rows="3" class="pw-input" placeholder="Live availability for our products and APIs." />
                             <p v-if="form.errors.description" class="pw-error">{{ form.errors.description }}</p>
                         </div>
                     </div>

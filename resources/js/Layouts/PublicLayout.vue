@@ -100,7 +100,7 @@ function monitorLabel(value: string): string {
 
                         <div v-if="showUptime" class="text-right">
                             <p class="text-[13px] font-semibold text-slate-900">{{ monitor.uptime === null ? '-' : `${monitor.uptime.toFixed(2)}%` }}</p>
-                            <p class="text-[11px] text-slate-500">90-day uptime</p>
+                            <p class="text-[11px] text-slate-500">Uptime</p>
                         </div>
                     </li>
                 </ul>

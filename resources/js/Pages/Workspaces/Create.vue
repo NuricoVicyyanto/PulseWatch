@@ -30,7 +30,7 @@ function submit(): void {
                     autofocus
                     class="pw-input"
                     :class="{ 'pw-input-error': form.errors.name }"
-                    placeholder="Acme Cloud"
+                    placeholder="My company"
                 />
                 <p v-if="form.errors.name" class="pw-error">{{ form.errors.name }}</p>
                 <p class="mt-1.5 text-[11.5px] text-slate-500">Generated automatically.</p>

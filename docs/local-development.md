@@ -87,14 +87,11 @@ npm install
 php artisan migrate --seed
 ```
 
-The seeder installs the four plans and a populated demo workspace:
+The seeder installs the free plan and a live workspace with public targets:
 
 | Account | Email | Password | Role |
 |---|---|---|---|
-| Demo operator | `demo@pulsewatch.test` | `password` | Owner + admin |
-| Admin | `admin@pulsewatch.test` | `password` | Admin |
-| Member | `member@pulsewatch.test` | `password` | Member |
-| Viewer | `viewer@pulsewatch.test` | `password` | Viewer |
+| PulseWatch Admin | `demo@pulsewatch.test` | `password` | Owner + admin |
 
 Reset to a clean demo at any time (drops all data):
 
@@ -102,7 +99,7 @@ Reset to a clean demo at any time (drops all data):
 php artisan migrate:fresh --seed
 ```
 
-New registrations must verify their email. With the local `log` mailer, the signed link is written to `storage/logs/laravel.log`; search for `verify-email`. Password reset links appear there too.
+Email verification is disabled in local development. Enable `PULSEWATCH_REQUIRE_EMAIL_VERIFICATION=true` to test the verification flow. Password reset links use the `log` mailer and appear in `storage/logs/laravel.log`.
 
 ## Running the stack
 

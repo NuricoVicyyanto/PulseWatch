@@ -68,16 +68,14 @@ php artisan migrate --seed
 npm run build
 ```
 
-The seeder creates the free plan and, outside production, a fully populated demo workspace. Registration signs the user in and creates a free workspace immediately. Email verification is disabled by default (`PULSEWATCH_REQUIRE_EMAIL_VERIFICATION`).
+The seeder creates the free plan and, outside production, a live workspace with five public targets. Run the scheduler and queue worker to collect real checks. Registration signs the user in and creates a free workspace immediately. Email verification is disabled by default (`PULSEWATCH_REQUIRE_EMAIL_VERIFICATION`).
 
-### Demo credentials
+### Local account
 
 | Account | Email | Password | Role |
 |---|---|---|---|
-| Demo operator | `demo@pulsewatch.test` | `password` | Owner + system admin |
-| Admin | `admin@pulsewatch.test` | `password` | Admin |
-| Member | `member@pulsewatch.test` | `password` | Member |
-| Viewer | `viewer@pulsewatch.test` | `password` | Viewer |
+| PulseWatch Admin | `demo@pulsewatch.test` | `password` | Owner + system admin |
+
 
 Reset everything (development only):
 
@@ -98,7 +96,7 @@ php artisan schedule:work
 
 Useful endpoints:
 
-- `/` - workspace dashboard (redirects to login/demo workspace)
+- `/` - workspace dashboard (redirects to login or the default workspace)
 - `/health` - PostgreSQL and Redis health JSON
 - `/status/{slug}` - public status page
 - `/admin` - system administration (administrators only)
@@ -165,7 +163,7 @@ app/
     Workspaces/       creation, invitations, membership rules
 config/pulsewatch.php plans, queues, retention, monitoring, SSRF rules
 database/migrations/  UUID schema
-database/seeders/     plans and demo workspace
+database/seeders/     plans and live workspace
 resources/js/         Vue pages, layouts and reusable components
 routes/web.php        authenticated, workspace, public status and admin routes
 docs/                 architecture, local setup, deployment, roadmap
