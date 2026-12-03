@@ -87,7 +87,7 @@
     }
 
     .pw-th {
-        @apply px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+        @apply px-4 py-2.5 text-left text-[11.5px] font-medium text-slate-500;
     }
 
     .pw-td {

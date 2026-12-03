@@ -78,18 +78,6 @@ function logout(): void {
             </p>
         </div>
 
-        <Link
-            href="/health"
-            target="_blank"
-            class="hidden items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-[12px] font-medium text-slate-600 hover:bg-slate-50 sm:flex"
-        >
-            <span class="relative flex h-2 w-2">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            System status
-        </Link>
-
         <div class="relative">
             <button
                 type="button"

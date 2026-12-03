@@ -30,7 +30,7 @@ function toggleAdmin(id: string): void {
                 { label: 'Check results', value: stats.results },
                 { label: 'Active incidents', value: stats.active_incidents },
             ]" :key="item.label" class="pw-card p-4">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ item.label }}</p>
+                <p class="text-[12px] font-medium text-slate-400">{{ item.label }}</p>
                 <p class="mt-2 text-[24px] font-semibold leading-none text-slate-900">{{ item.value.toLocaleString() }}</p>
             </div>
         </section>
@@ -60,8 +60,8 @@ function toggleAdmin(id: string): void {
                                 <td class="pw-td">
                                     <button
                                         type="button"
-                                        class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10.5px] font-medium"
-                                        :class="user.is_admin ? 'bg-brand-50 text-brand-700' : 'bg-slate-100 text-slate-600'"
+                                        class="inline-flex items-center gap-1.5 text-[11px] font-medium"
+                                        :class="user.is_admin ? 'text-brand-700' : 'text-slate-500'"
                                         @click="toggleAdmin(user.id)"
                                     >
                                         <AppIcon name="shield" class="h-3 w-3" />

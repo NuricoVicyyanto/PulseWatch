@@ -145,7 +145,7 @@ function revoke(invitation: InvitationRow): void {
                                     <div>
                                         <p class="font-medium text-slate-900">
                                             {{ member.name }}
-                                            <span v-if="member.user_id === ownerId" class="ml-1 rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-brand-700">Owner</span>
+                                            <span v-if="member.user_id === ownerId" class="ml-1 text-[11px] font-medium text-slate-500">Owner</span>
                                         </p>
                                         <p class="text-[11.5px] text-slate-500">{{ member.email }}</p>
                                     </div>

@@ -119,10 +119,7 @@ const statusTabs = computed(() => [
                     <tbody class="divide-y divide-slate-100">
                         <tr v-for="monitor in monitors.data" :key="monitor.id" class="hover:bg-slate-50/60">
                             <td class="pw-td">
-                                <Link :href="`/workspaces/${slug}/monitors/${monitor.id}`" class="group flex items-start gap-3">
-                                    <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
-                                        <AppIcon :name="monitor.type === 'api' ? 'server' : 'monitor'" class="h-4 w-4" />
-                                    </span>
+                                <Link :href="`/workspaces/${slug}/monitors/${monitor.id}`" class="group flex items-start">
                                     <span class="min-w-0">
                                         <span class="block truncate font-medium text-slate-900 group-hover:text-brand-700">{{ monitor.name }}</span>
                                         <span class="mt-0.5 block max-w-[22rem] truncate font-mono text-[11px] text-slate-500">

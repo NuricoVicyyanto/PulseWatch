@@ -88,7 +88,7 @@ const tabs = [
                 </div>
 
                 <div class="mt-3 rounded-lg border border-slate-200 bg-white p-3.5">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
+                    <p class="text-[12px] font-medium text-slate-400">Workspace</p>
                     <p class="mt-1.5 truncate text-[12.5px] font-medium text-slate-900">{{ workspace.name }}</p>
                     <p class="text-[11.5px] capitalize text-slate-500">{{ role }} · {{ workspace.plan }}</p>
                     <p class="mt-2 text-[11px] text-slate-500">{{ workspace.monitors_used }} / {{ workspace.monitors_limit }} monitors</p>

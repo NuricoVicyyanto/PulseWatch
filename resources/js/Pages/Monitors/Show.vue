@@ -114,22 +114,22 @@ function destroy(): void {
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="pw-card p-5">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Last 24 hours</p>
+                <p class="text-[12px] font-medium text-slate-400">Last 24 hours</p>
                 <p class="mt-2 text-[26px] font-semibold leading-none text-slate-900">{{ formatPercent(monitor.uptime.day) }}</p>
                 <p class="mt-2 text-[12px] text-slate-500">Uptime</p>
             </div>
             <div class="pw-card p-5">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Last 7 days</p>
+                <p class="text-[12px] font-medium text-slate-400">Last 7 days</p>
                 <p class="mt-2 text-[26px] font-semibold leading-none text-slate-900">{{ formatPercent(monitor.uptime.week) }}</p>
                 <p class="mt-2 text-[12px] text-slate-500">Uptime</p>
             </div>
             <div class="pw-card p-5">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Last 30 days</p>
+                <p class="text-[12px] font-medium text-slate-400">Last 30 days</p>
                 <p class="mt-2 text-[26px] font-semibold leading-none text-slate-900">{{ formatPercent(monitor.uptime.month) }}</p>
                 <p class="mt-2 text-[12px] text-slate-500">Uptime</p>
             </div>
             <div class="pw-card p-5">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Latest response</p>
+                <p class="text-[12px] font-medium text-slate-400">Latest response</p>
                 <p class="mt-2 text-[26px] font-semibold leading-none text-slate-900">{{ formatMs(results.data[0]?.response_time_ms) }}</p>
                 <p class="mt-2 text-[12px] text-slate-500">HTTP {{ results.data[0]?.status_code ?? '-' }}</p>
             </div>
@@ -205,9 +205,6 @@ function destroy(): void {
 
                 <section v-if="monitor.url.startsWith('https://')" class="pw-card p-5">
                     <div class="flex items-center gap-2">
-                        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-slate-50 text-slate-500">
-                            <AppIcon name="lock" class="h-4 w-4" />
-                        </span>
                         <h2 class="text-[14px] font-semibold text-slate-900">TLS certificate</h2>
                     </div>
 

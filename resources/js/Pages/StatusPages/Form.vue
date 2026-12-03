@@ -188,7 +188,7 @@ function submit(): void {
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <p class="text-[12.5px] font-medium text-slate-900">{{ announcement.title }}</p>
-                                    <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium capitalize text-slate-600">{{ announcement.type }}</span>
+                                    <span class="text-[10px] font-medium capitalize text-slate-500">{{ announcement.type }}</span>
                                     <span v-if="!announcement.is_published" class="text-[10.5px] text-amber-600">Draft</span>
                                 </div>
                                 <p class="mt-1 line-clamp-2 text-[11.5px] text-slate-500">{{ announcement.body }}</p>

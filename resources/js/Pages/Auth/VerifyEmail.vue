@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
 import AuthLayout from '@/Layouts/AuthLayout.vue';
-import AppIcon from '@/Components/AppIcon.vue';
 
 defineProps<{ status?: string }>();
 
@@ -28,9 +27,6 @@ function logout(): void {
 
         <div class="rounded-xl border border-slate-200 bg-white p-5">
             <div class="flex items-start gap-3">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                    <AppIcon name="mail" class="h-4.5 w-4.5" />
-                </span>
                 <div>
                     <p class="text-[13.5px] font-medium text-slate-900">Check your inbox</p>
                     <p class="mt-1 text-[12.5px] leading-relaxed text-slate-500">

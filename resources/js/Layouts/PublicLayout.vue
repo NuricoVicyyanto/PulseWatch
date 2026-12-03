@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AppIcon from '@/Components/AppIcon.vue';
 
 defineProps<{
     pageName: string;
@@ -27,49 +26,37 @@ function statusLabel(value: string): string {
                     <img src="/brand/logo-mark.svg" class="h-8 w-8" alt="" />
                     <span class="text-[15px] font-semibold tracking-tight text-slate-900">{{ pageName }}</span>
                 </div>
-                <span class="text-[11.5px] text-slate-400">Live availability</span>
             </div>
         </header>
 
         <main class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-            <div class="rounded-2xl border p-6 sm:p-8" :class="status === 'operational' ? 'border-emerald-200 bg-emerald-50' : status === 'degraded' ? 'border-amber-200 bg-amber-50' : 'border-red-200 bg-red-50'">
-                <div class="flex items-start gap-4">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/70" :class="status === 'operational' ? 'text-emerald-600' : status === 'degraded' ? 'text-amber-600' : 'text-red-600'">
-                        <AppIcon :name="status === 'operational' ? 'check' : 'alert'" class="h-5.5 w-5.5" />
-                    </span>
-                    <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Current status</p>
-                        <h1 class="mt-1 text-[22px] font-semibold tracking-tight text-slate-900">{{ statusLabel(status) }}</h1>
-                        <p v-if="description" class="mt-2 max-w-xl text-[13px] leading-relaxed text-slate-600">{{ description }}</p>
-                    </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
+                <div class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full" :class="status === 'operational' ? 'bg-emerald-500' : status === 'degraded' ? 'bg-amber-500' : 'bg-red-500'" />
+                    <p class="text-[12px] font-medium text-slate-500">Current status</p>
                 </div>
+                <h1 class="mt-2 text-[22px] font-semibold tracking-tight text-slate-900">{{ statusLabel(status) }}</h1>
+                <p v-if="description" class="mt-2 max-w-xl text-[13px] leading-relaxed text-slate-600">{{ description }}</p>
             </div>
 
             <section v-if="announcements.length" class="mt-6 space-y-3">
                 <div
                     v-for="announcement in announcements"
                     :key="announcement.id"
-                    class="rounded-2xl border border-sky-200 bg-sky-50 p-5"
+                    class="rounded-xl border border-slate-200 bg-white p-5"
                 >
-                    <div class="flex items-start gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sky-600">
-                            <AppIcon name="info" class="h-4.5 w-4.5" />
-                        </span>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <p class="text-[13px] font-semibold text-slate-900">{{ announcement.title }}</p>
-                                <span class="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium capitalize text-sky-700">{{ announcement.type }}</span>
-                            </div>
-                            <p class="mt-1.5 whitespace-pre-line text-[12.5px] leading-relaxed text-slate-600">{{ announcement.body }}</p>
-                            <p v-if="announcement.ends_at" class="mt-2 text-[11px] text-slate-500">
-                                Scheduled until {{ new Date(announcement.ends_at).toLocaleString() }}
-                            </p>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <p class="text-[13px] font-semibold text-slate-900">{{ announcement.title }}</p>
+                        <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-medium capitalize text-slate-600">{{ announcement.type }}</span>
                     </div>
+                    <p class="mt-1.5 whitespace-pre-line text-[12.5px] leading-relaxed text-slate-600">{{ announcement.body }}</p>
+                    <p v-if="announcement.ends_at" class="mt-2 text-[11px] text-slate-500">
+                        Until {{ new Date(announcement.ends_at).toLocaleString() }}
+                    </p>
                 </div>
             </section>
 
-            <section class="mt-6 rounded-2xl border border-slate-200 bg-white">
+            <section class="mt-6 rounded-xl border border-slate-200 bg-white">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="text-[14px] font-semibold text-slate-900">Components</h2>
                 </div>
@@ -93,10 +80,10 @@ function statusLabel(value: string): string {
                     </li>
                 </ul>
 
-                <p v-else class="px-5 py-10 text-center text-[13px] text-slate-500">No components are published on this status page yet.</p>
+                <p v-else class="px-5 py-10 text-center text-[13px] text-slate-500">No components yet.</p>
             </section>
 
-            <section v-if="showIncidents" class="mt-6 rounded-2xl border border-slate-200 bg-white">
+            <section v-if="showIncidents" class="mt-6 rounded-xl border border-slate-200 bg-white">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="text-[14px] font-semibold text-slate-900">Incident history</h2>
                     <p class="mt-0.5 text-[12px] text-slate-500">Last 30 days</p>
@@ -105,7 +92,8 @@ function statusLabel(value: string): string {
                 <ul v-if="incidents.length" class="divide-y divide-slate-100">
                     <li v-for="incident in incidents" :key="incident.id" class="px-5 py-4">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="rounded-full px-2 py-0.5 text-[10.5px] font-medium" :class="incident.resolved_at ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-medium" :class="incident.resolved_at ? 'text-emerald-700' : 'text-red-700'">
+                                <span class="h-1.5 w-1.5 rounded-full" :class="incident.resolved_at ? 'bg-emerald-500' : 'bg-red-500'" />
                                 {{ incident.resolved_at ? 'Resolved' : 'Ongoing' }}
                             </span>
                             <p class="text-[13px] font-medium text-slate-900">{{ incident.monitor_name }}</p>
@@ -118,15 +106,12 @@ function statusLabel(value: string): string {
                     </li>
                 </ul>
 
-                <p v-else class="px-5 py-10 text-center text-[13px] text-slate-500">No incidents reported in the last 30 days.</p>
+                <p v-else class="px-5 py-10 text-center text-[13px] text-slate-500">No incidents in the last 30 days.</p>
             </section>
 
             <footer class="mt-10 flex items-center justify-between border-t border-slate-200 pt-5 text-[11.5px] text-slate-500">
                 <span>Last updated {{ new Date(updatedAt).toLocaleString() }}</span>
-                <Link href="/" class="flex items-center gap-1.5 font-medium text-slate-600 hover:text-slate-900">
-                    <AppIcon name="activity" class="h-3.5 w-3.5" />
-                    Powered by PulseWatch
-                </Link>
+                <Link href="/" class="font-medium text-slate-600 hover:text-slate-900">PulseWatch</Link>
             </footer>
         </main>
     </div>

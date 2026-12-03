@@ -58,31 +58,20 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
             </template>
         </PageHeader>
 
-        <section
-            class="mt-6 flex flex-col gap-3 rounded-xl border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-            :class="health.status === 'ok' ? 'border-emerald-200 bg-emerald-50/60' : 'border-amber-200 bg-amber-50/60'"
-        >
-            <div class="flex items-center gap-3">
-                <span
-                    class="flex h-8 w-8 items-center justify-center rounded-lg"
-                    :class="health.status === 'ok' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'"
-                >
-                    <AppIcon :name="health.status === 'ok' ? 'check' : 'alert'" class="h-4.5 w-4.5" />
-                </span>
-                <div>
-                    <p class="text-[13px] font-semibold text-slate-900">{{ healthLabel }}</p>
-                    <p class="text-[12px] text-slate-600">Updated just now.</p>
-                </div>
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div class="flex items-center gap-2 text-[12.5px] text-slate-600">
+                <span class="h-1.5 w-1.5 rounded-full" :class="health.status === 'ok' ? 'bg-emerald-500' : 'bg-amber-500'" />
+                {{ healthLabel }}
             </div>
-            <Link :href="`/workspaces/${slug}/analytics`" class="text-[12px] font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-900">
-                View analytics
+            <Link :href="`/workspaces/${slug}/analytics`" class="text-[12px] font-medium text-slate-500 hover:text-slate-800">
+                Analytics
             </Link>
-        </section>
+        </div>
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard label="Total monitors" :value="stats.monitors" icon="monitor" tone="neutral" :hint="`${stats.paused} paused`" />
             <MetricCard label="Operational" :value="stats.operational" icon="check" tone="success" :hint="`${stats.down} down`" />
-            <MetricCard label="Active incidents" :value="stats.incidents" icon="alert" :tone="stats.incidents > 0 ? 'danger' : 'neutral'" hint="Unresolved right now" />
+            <MetricCard label="Active incidents" :value="stats.incidents" icon="alert" :tone="stats.incidents > 0 ? 'danger' : 'neutral'" hint="Unresolved" />
             <MetricCard label="30-day uptime" :value="uptime" icon="activity" tone="neutral" :hint="`${stats.checks.toLocaleString()} checks · avg ${averageResponse}`" />
         </section>
 
@@ -93,7 +82,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                         <h2 class="text-[14px] font-semibold text-slate-900">Uptime · last 14 days</h2>
                         <p class="mt-0.5 text-[12px] text-slate-500">Successful checks per day.</p>
                     </div>
-                    <span class="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-500">30d {{ uptime }}</span>
+                    <span class="text-[11px] font-medium text-slate-400">30d: {{ uptime }}</span>
                 </div>
 
                 <div class="mt-4">
@@ -123,10 +112,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                 </ul>
 
                 <div v-else class="px-5 py-8 text-center">
-                    <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                        <AppIcon name="check" class="h-5 w-5" />
-                    </span>
-                    <p class="mt-3 text-[12.5px] font-medium text-slate-900">No active incidents</p>
+                    <p class="text-[12.5px] font-medium text-slate-900">No active incidents</p>
                     <p class="mt-1 text-[11.5px] text-slate-500">All monitors healthy.</p>
                 </div>
             </section>
@@ -198,14 +184,9 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                     </div>
                     <ul class="divide-y divide-slate-100">
                         <li v-for="[key, check] in checkEntries" :key="key" class="flex items-center justify-between gap-3 px-5 py-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="flex h-7 w-7 items-center justify-center rounded-md bg-slate-50 text-slate-500">
-                                    <AppIcon name="server" class="h-4 w-4" />
-                                </span>
-                                <div>
-                                    <p class="text-[12.5px] font-medium text-slate-900">{{ key === 'database' ? 'PostgreSQL' : 'Redis' }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ check.latency_ms === null ? 'Unavailable' : `${check.latency_ms} ms` }}</p>
-                                </div>
+                            <div>
+                                <p class="text-[12.5px] font-medium text-slate-900">{{ key === 'database' ? 'PostgreSQL' : 'Redis' }}</p>
+                                <p class="text-[11px] text-slate-500">{{ check.latency_ms === null ? 'Unavailable' : `${check.latency_ms} ms` }}</p>
                             </div>
                             <StatusBadge :status="check.status === 'ok' ? 'operational' : 'down'" />
                         </li>

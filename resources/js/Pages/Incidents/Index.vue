@@ -42,9 +42,9 @@ function setStatus(status: string): void {
 }
 
 const severityTone: Record<string, string> = {
-    minor: 'bg-slate-100 text-slate-600',
-    major: 'bg-amber-50 text-amber-700',
-    critical: 'bg-red-50 text-red-700',
+    minor: 'text-slate-500',
+    major: 'text-amber-700',
+    critical: 'text-red-700',
 };
 </script>
 
@@ -93,7 +93,7 @@ const severityTone: Record<string, string> = {
                                 <StatusBadge :status="incident.resolved_at ? 'operational' : statusTone(incident.status)" :label="incident.resolved_at ? 'Resolved' : incident.status" />
                             </td>
                             <td class="pw-td">
-                                <span class="rounded-full px-2 py-0.5 text-[11px] font-medium capitalize" :class="severityTone[incident.severity]">{{ incident.severity }}</span>
+                                <span class="text-[11px] font-medium capitalize" :class="severityTone[incident.severity]">{{ incident.severity }}</span>
                             </td>
                             <td class="pw-td text-[12.5px] text-slate-600">{{ formatDateTime(incident.started_at) }}</td>
                             <td class="pw-td">{{ incident.duration }}</td>

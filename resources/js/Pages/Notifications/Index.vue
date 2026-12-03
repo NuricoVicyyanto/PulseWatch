@@ -99,12 +99,6 @@ function remove(): void {
         },
     });
 }
-
-const statusTone: Record<string, string> = {
-    sent: 'bg-emerald-50 text-emerald-700',
-    pending: 'bg-amber-50 text-amber-700',
-    failed: 'bg-red-50 text-red-700',
-};
 </script>
 
 <template>
@@ -156,15 +150,12 @@ const statusTone: Record<string, string> = {
                     <div class="rounded-lg border border-slate-200 p-3.5">
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2.5">
-                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
-                                    <AppIcon name="mail" class="h-4 w-4" />
-                                </span>
                                 <div>
                                     <p class="text-[12.5px] font-medium text-slate-900">Email</p>
                                     <p class="text-[11px] text-slate-500">All verified members</p>
                                 </div>
                             </div>
-                            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700">Active</span>
+                            <span class="text-[11px] font-medium text-emerald-700">Active</span>
                         </div>
                         <p class="mt-2.5 text-[11px] text-slate-500">Mailer: <span class="font-mono">{{ mailer }}</span></p>
                     </div>
@@ -248,7 +239,7 @@ const statusTone: Record<string, string> = {
                                 <p class="truncate text-[11px] text-slate-500">{{ log.channel_type }} · {{ log.recipient }}</p>
                             </div>
                             <div class="text-right">
-                                <span class="rounded-full px-2 py-0.5 text-[10.5px] font-medium capitalize" :class="statusTone[log.status] ?? 'bg-slate-100 text-slate-600'">{{ log.status }}</span>
+                                <span class="text-[11px] font-medium capitalize" :class="log.status === 'sent' ? 'text-emerald-700' : log.status === 'failed' ? 'text-red-700' : 'text-amber-700'">{{ log.status }}</span>
                                 <p class="mt-1 text-[10.5px] text-slate-400">{{ formatDateTime(log.sent_at ?? log.created_at) }}</p>
                             </div>
                         </li>

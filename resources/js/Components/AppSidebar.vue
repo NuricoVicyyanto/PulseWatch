@@ -151,7 +151,7 @@ const usagePercent = computed(() => {
         <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
             <template v-if="workspace">
                 <div>
-                    <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
+                    <p class="px-3 pb-2 text-[12px] font-medium text-slate-400">Workspace</p>
                     <ul class="space-y-0.5">
                         <li v-for="item in workspaceNav" :key="item.label">
                             <Link
@@ -167,7 +167,7 @@ const usagePercent = computed(() => {
                 </div>
 
                 <div>
-                    <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Management</p>
+                    <p class="px-3 pb-2 text-[12px] font-medium text-slate-400">Management</p>
                     <ul class="space-y-0.5">
                         <li v-for="item in managementNav" :key="item.label">
                             <Link
@@ -183,7 +183,7 @@ const usagePercent = computed(() => {
                 </div>
 
                 <div v-if="page.props.auth.user?.is_admin">
-                    <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+                    <p class="px-3 pb-2 text-[12px] font-medium text-slate-400">System</p>
                     <Link
                         href="/admin"
                         class="flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -198,7 +198,7 @@ const usagePercent = computed(() => {
         <div v-if="workspace" class="border-t border-slate-200 p-3">
             <div class="rounded-lg bg-slate-50 p-3">
                 <div class="flex items-center justify-between text-[12px]">
-                    <span class="font-medium capitalize text-slate-700">{{ workspace.plan.name }} plan</span>
+                    <span class="font-medium text-slate-700">{{ workspace.plan.name }} plan</span>
                     <span class="text-slate-500">{{ workspace.monitors_used }} / {{ workspace.monitors_limit }} monitors</span>
                 </div>
                 <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">

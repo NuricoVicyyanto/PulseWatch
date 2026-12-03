@@ -24,11 +24,7 @@ const textSize = {
 <template>
     <span class="inline-flex items-center gap-2.5">
         <img src="/brand/logo-mark.svg" :class="markSize[size]" alt="" />
-        <span
-            v-if="wordmark"
-            class="font-semibold tracking-tight"
-            :class="[textSize[size], variant === 'dark' ? 'text-white' : 'text-slate-900']"
-        >
+        <span v-if="wordmark" class="font-semibold tracking-tight" :class="[textSize[size], variant === 'dark' ? 'text-white' : 'text-slate-900']">
             PulseWatch
         </span>
     </span>

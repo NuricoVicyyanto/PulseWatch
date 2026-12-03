@@ -61,9 +61,8 @@ function submit(): void {
             <Link href="/register" class="font-medium text-brand-700 hover:text-brand-800">Create one</Link>
         </p>
 
-        <div v-if="showDemo" class="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-3.5">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Demo workspace</p>
-            <p class="mt-1.5 font-mono text-[12px] text-slate-600">demo@pulsewatch.test / password</p>
-        </div>
+        <p v-if="showDemo" class="mt-8 text-[12px] text-slate-500">
+            Demo: <span class="font-mono text-slate-600">demo@pulsewatch.test / password</span>
+        </p>
     </AuthLayout>
 </template>

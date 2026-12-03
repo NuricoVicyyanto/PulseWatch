@@ -72,17 +72,14 @@ async function copy(url: string): Promise<void> {
                         <div class="flex items-center gap-2">
                             <h2 class="truncate text-[14px] font-semibold text-slate-900">{{ item.name }}</h2>
                             <span
-                                class="rounded-full px-2 py-0.5 text-[10.5px] font-medium"
-                                :class="item.is_public ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'"
+                                class="text-[10.5px] font-medium"
+                                :class="item.is_public ? 'text-emerald-700' : 'text-slate-500'"
                             >
                                 {{ item.is_public ? 'Public' : 'Private' }}
                             </span>
                         </div>
                         <p class="mt-1 text-[12px] text-slate-500">{{ item.monitors_count }} monitors · updated {{ formatDateTime(item.updated_at) }}</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500">
-                        <AppIcon name="globe" class="h-4.5 w-4.5" />
-                    </span>
                 </div>
 
                 <div class="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">

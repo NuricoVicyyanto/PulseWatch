@@ -54,7 +54,7 @@ const usagePercent = computed(() => Math.min(100, Math.round((props.usage.monito
             <section class="pw-card p-5 lg:col-span-2">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Current plan</p>
+                        <p class="text-[12px] font-medium text-slate-400">Current plan</p>
                         <h2 class="mt-1 text-[22px] font-semibold capitalize text-slate-900">
                             {{ plans.find((plan) => plan.id === subscription?.plan_id)?.name ?? 'Free' }}
                         </h2>
@@ -62,7 +62,7 @@ const usagePercent = computed(() => Math.min(100, Math.round((props.usage.monito
                             {{ subscription?.status ?? 'active' }} · renews {{ formatDate(subscription?.current_period_end) }}
                         </p>
                     </div>
-                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium capitalize text-emerald-700">{{ subscription?.status ?? 'active' }}</span>
+                    <span class="text-[11px] font-medium capitalize text-emerald-700">{{ subscription?.status ?? 'active' }}</span>
                 </div>
 
                 <div class="mt-6">
@@ -78,7 +78,7 @@ const usagePercent = computed(() => Math.min(100, Math.round((props.usage.monito
             </section>
 
             <section class="pw-card p-5">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Billing mode</p>
+                <p class="text-[12px] font-medium text-slate-400">Billing mode</p>
                 <h2 class="mt-1 text-[14px] font-semibold text-slate-900">Manual / no provider</h2>
                 <p class="mt-2 text-[12px] leading-relaxed text-slate-500">
                     No provider connected. Plan changes apply now and are audited. Implement PaymentGateway before billing.
@@ -97,7 +97,7 @@ const usagePercent = computed(() => Math.min(100, Math.round((props.usage.monito
                 >
                     <div class="flex items-center justify-between">
                         <h3 class="text-[14px] font-semibold text-slate-900">{{ plan.name }}</h3>
-                        <span v-if="plan.id === subscription?.plan_id" class="rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] font-medium text-brand-700">Current</span>
+                        <span v-if="plan.id === subscription?.plan_id" class="text-[10.5px] font-medium text-brand-700">Current</span>
                     </div>
                     <p class="mt-2 text-[22px] font-semibold text-slate-900">{{ plan.price_label }}</p>
 

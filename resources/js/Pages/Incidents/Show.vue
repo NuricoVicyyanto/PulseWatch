@@ -33,9 +33,9 @@ function acknowledge(): void {
 }
 
 const eventTone: Record<string, string> = {
-    created: 'bg-red-50 text-red-600',
-    recovering: 'bg-sky-50 text-sky-600',
-    resolved: 'bg-emerald-50 text-emerald-600',
+    created: 'bg-red-500',
+    recovering: 'bg-sky-500',
+    resolved: 'bg-emerald-500',
 };
 </script>
 
@@ -65,7 +65,7 @@ const eventTone: Record<string, string> = {
 
         <div class="mt-5 flex flex-wrap items-center gap-3">
             <StatusBadge :status="incident.resolved_at ? 'operational' : statusTone(incident.status)" :label="incident.resolved_at ? 'Resolved' : incident.status" />
-            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium capitalize text-slate-600">{{ incident.severity }}</span>
+            <span class="text-[11px] font-medium capitalize text-slate-500">{{ incident.severity }}</span>
             <span class="text-[12px] text-slate-500">Duration {{ incident.duration }}</span>
             <span class="text-slate-300">·</span>
             <span class="text-[12px] text-slate-500">{{ incident.failure_count }} failed checks</span>
@@ -80,9 +80,7 @@ const eventTone: Record<string, string> = {
 
                 <ol class="relative space-y-5 px-5 py-5">
                     <li v-for="event in incident.events" :key="event.id" class="relative flex gap-3.5">
-                        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full" :class="eventTone[event.type] ?? 'bg-slate-100 text-slate-500'">
-                            <AppIcon :name="event.type === 'resolved' ? 'check' : event.type === 'recovering' ? 'refresh' : 'alert'" class="h-4 w-4" />
-                        </span>
+                        <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="eventTone[event.type] ?? 'bg-slate-400'" />
                         <div class="min-w-0 pb-1">
                             <div class="flex flex-wrap items-baseline gap-2">
                                 <p class="text-[13px] font-medium capitalize text-slate-900">{{ event.type }}</p>
