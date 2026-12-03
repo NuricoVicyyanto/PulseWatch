@@ -84,8 +84,25 @@ composer install
 cp .env.example .env         # then edit DB_PORT/DB_PASSWORD for your cluster
 php artisan key:generate
 npm install
-php artisan migrate
+php artisan migrate --seed
 ```
+
+The seeder installs the four plans and a populated demo workspace:
+
+| Account | Email | Password | Role |
+|---|---|---|---|
+| Demo operator | `demo@pulsewatch.test` | `password` | Owner + admin |
+| Admin | `admin@pulsewatch.test` | `password` | Admin |
+| Member | `member@pulsewatch.test` | `password` | Member |
+| Viewer | `viewer@pulsewatch.test` | `password` | Viewer |
+
+Reset to a clean demo at any time (drops all data):
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+New registrations must verify their email. With the local `log` mailer, the signed link is written to `storage/logs/laravel.log`; search for `verify-email`. Password reset links appear there too.
 
 ## Running the stack
 
@@ -101,7 +118,7 @@ npm run dev
 # 3. Queue worker (monitoring first, then notifications)
 php artisan queue:work --queue=monitoring,notifications,default --tries=3 --timeout=90
 
-# 4. Scheduler
+# 4. Scheduler (dispatches due monitors, SSL scan, retention)
 php artisan schedule:work
 ```
 
@@ -136,4 +153,7 @@ If your PostgreSQL setup differs, override the `DB_*` values in `phpunit.xml` or
 | `Vite manifest not found` | Run `npm run build` or start `npm run dev`. |
 | Stale configuration | `php artisan config:clear`. |
 | Queue jobs not running | Check `php artisan queue:work --queue=monitoring,notifications,default`. |
+| Alerts stuck as `pending` | Start the notification queue worker. |
+| Monitoring not running | Start `php artisan schedule:work`. |
+| Verification email missing | Check `storage/logs/laravel.log` (local `log` mailer). |
 | Port 8000 busy | `php artisan serve --port=8001`. |

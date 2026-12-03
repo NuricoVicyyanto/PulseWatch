@@ -1,8 +1,24 @@
 # PulseWatch
 
-PulseWatch is a SaaS platform for monitoring websites and REST APIs: uptime checks, response times, SSL expiry, incidents, notifications, analytics and public status pages.
+PulseWatch is a production-oriented SaaS platform for monitoring websites and REST APIs: uptime checks, response times, SSL expiry, incidents, email/Telegram alerts, analytics, public status pages, workspaces, RBAC and subscription limits.
 
-> **Phase 1 (Foundation) is complete.** Authentication, monitors, the monitoring engine and later phases are tracked in [docs/roadmap.md](docs/roadmap.md). Navigation items that are not implemented yet are visibly marked "Soon".
+Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4, PostgreSQL and Redis**. Every service runs natively on the host — **no Docker, no containers**.
+
+## Feature overview
+
+- **Authentication** — registration, login/logout, email verification, password reset, profile and password settings, session regeneration, login rate limiting.
+- **Workspaces and RBAC** — multiple workspaces, invitations, Owner/Admin/Member/Viewer roles, server-side policies, ownership protection, workspace switching.
+- **Monitors** — create, edit, pause, resume, delete, run now; HTTP methods, headers, body, expected status/content, timeout, interval, failure/recovery thresholds; encrypted headers and bodies.
+- **Monitoring engine** — queue-based `CheckMonitor` jobs, Redis locks, atomic due-monitor claiming, scheduler, retries, response-time capture, SSL inspection, structured logs.
+- **SSRF protection** — centralized URL validator with DNS resolution, private/loopback/link-local/metadata blocking, IP pinning, redirect revalidation and response size cap.
+- **Incidents** — threshold detection, single active incident per monitor (partial unique index), timeline, acknowledgement, recovery and resolution, duplicate prevention.
+- **Notifications** — email and Telegram, per-event workspace toggles and per-user delivery preferences, queued retries, delivery logs, encrypted Telegram credentials.
+- **SSL monitoring** — expiry, issuer and remaining days on monitor pages, scheduled expiry alerts.
+- **Dashboard and analytics** — live metrics, uptime/response charts, incident frequency, per-monitor breakdowns, 7/30/90-day ranges.
+- **Public status pages** — custom name/slug, selected monitors, sanitized status and uptime, incident history, scheduled maintenance announcements.
+- **Subscriptions** — seeded plans (Free/Starter/Business/Agency), monitor and interval enforcement, upgrade/downgrade, usage display, invoice history, modular payment gateway interface.
+- **Audit logs** — sensitive workspace actions with actor, IP and metadata.
+- **System administration** — platform stats, user/workspace listings, administrator toggles.
 
 ## Stack
 
@@ -15,17 +31,15 @@ PulseWatch is a SaaS platform for monitoring websites and REST APIs: uptime chec
 | Tests | PHPUnit 11 |
 | Tooling | Composer 2, npm 11, Pint, vue-tsc |
 
-**No Docker. No Docker Compose. Every service runs natively on the host.**
-
 ## Requirements
 
 - PHP 8.3+ with `pdo_pgsql`, `openssl`, `curl`, `mbstring`, `fileinfo`
 - Composer 2
 - Node.js 20+ and npm
 - PostgreSQL 14+ running locally
-- Redis 6+ (or Memurai) running locally on port 6379
+- Redis 6+ (or Memurai) running on port 6379
 
-## Local setup
+## Setup
 
 ```bash
 composer install
@@ -34,115 +48,129 @@ php artisan key:generate
 npm install
 ```
 
-Create the database and role (adjust to your PostgreSQL install):
+Create the database and role:
 
 ```sql
 CREATE ROLE pulsewatch LOGIN PASSWORD 'change-me';
 CREATE DATABASE pulsewatch OWNER pulsewatch;
+CREATE DATABASE pulsewatch_test OWNER pulsewatch;
 ```
 
-Set the credentials in `.env`, then:
+Set credentials in `.env`, then:
 
 ```bash
-php artisan migrate
+php artisan migrate --seed
 npm run build
 ```
 
-Run the application and its workers in separate terminals:
+The seeder creates the plans and, outside production, a fully populated demo workspace.
+
+### Demo credentials
+
+| Account | Email | Password | Role |
+|---|---|---|---|
+| Demo operator | `demo@pulsewatch.test` | `password` | Owner + system admin |
+| Admin | `admin@pulsewatch.test` | `password` | Admin |
+| Member | `member@pulsewatch.test` | `password` | Member |
+| Viewer | `viewer@pulsewatch.test` | `password` | Viewer |
+
+Reset everything (development only):
 
 ```bash
-php artisan serve            # http://localhost:8000
-npm run dev                  # Vite dev server
-php artisan queue:work --queue=monitoring,notifications,default
+php artisan migrate:fresh --seed
+```
+
+## Running the stack
+
+Use four terminals in the repository root:
+
+```bash
+php artisan serve                               # http://localhost:8000
+npm run dev                                     # Vite HMR (or use npm run build)
+php artisan queue:work --queue=monitoring,notifications,default --tries=3 --timeout=90
 php artisan schedule:work
 ```
 
-Health check: <http://localhost:8000/health> (JSON) and `/up` (Laravel built-in).
+Useful endpoints:
 
-## Native services on this machine
+- `/` — workspace dashboard (redirects to login/demo workspace)
+- `/health` — PostgreSQL and Redis health JSON
+- `/status/{slug}` — public status page
+- `/admin` — system administration (administrators only)
 
-This repository was bootstrapped on Windows 11. See [docs/local-development.md](docs/local-development.md) for full details, including how to start the dedicated PostgreSQL development cluster on port **5433** and the portable Redis binary.
+## Monitoring lifecycle
 
-Short version:
-
-```bash
-# PostgreSQL dev cluster (port 5433, trust auth, local only)
-"C:/Program Files/PostgreSQL/18/bin/pg_ctl.exe" \
-  -D "C:/Users/<you>/AppData/Local/PulseWatch/pgdata" \
-  -o "-p 5433" -l "C:/Users/<you>/AppData/Local/PulseWatch/pg.log" start
-
-# Redis
-C:/tools/redis/redis-server.exe --port 6379 --save "" --appendonly no
+```
+schedule:work → monitors:dispatch (every minute)
+  → atomic claim of due monitors + Redis lock
+  → CheckMonitor job on the monitoring queue
+  → SafeHttpClient (URL validation, IP pinning, redirect checks, capped body)
+  → MonitorResult persisted
+  → IncidentManager evaluates failure/recovery thresholds
+  → NotificationService queues email/Telegram alerts
+  → messages delivered by workers on the notifications queue
 ```
 
-The checked-in `.env.example` targets the conventional PostgreSQL port `5432`. The local `.env` on this workstation points at the isolated dev cluster on `5433` because the pre-existing PostgreSQL service's superuser password was not available.
+`monitors:scan-ssl` runs hourly for certificates inside the warning window. `monitors:prune` removes results older than the configured retention window.
+
+## Security
+
+- Laravel CSRF, secure password hashing, session regeneration and rate limiting.
+- Security headers on every web response; HSTS in production over TLS.
+- Workspace isolation enforced by middleware and policies on the backend.
+- Owner cannot be demoted or removed by admins; ownership transfer is explicit.
+- Monitor headers and bodies encrypted at rest with Laravel's encryption key.
+- Telegram bot tokens encrypted and never serialized to the frontend.
+- SSRF guard blocks localhost, private/reserved IPs (IPv4 and IPv6), cloud metadata endpoints and dangerous ports; redirects are revalidated and redirect counts capped.
+- Notification and incident errors never include request headers, bodies or credentials.
+- Audit logs record sensitive actions.
 
 ## Testing and quality
 
 ```bash
-php artisan test        # feature + unit tests against PostgreSQL
-./vendor/bin/pint       # PHP formatting
-npm run typecheck       # vue-tsc
-npm run build           # production assets
+php artisan test          # 69 tests, feature + unit, PostgreSQL
+./vendor/bin/pint --test  # PSR-12 / Laravel formatting
+npm run typecheck         # vue-tsc
+npm run build             # production assets
 ```
 
-Tests use the separate `pulsewatch_test` PostgreSQL database (see `phpunit.xml`). Create it once:
-
-```bash
-createdb -h 127.0.0.1 -p 5433 -U pulsewatch pulsewatch_test
-```
+Tests use the separate `pulsewatch_test` database configured in `phpunit.xml` (port 5433 on this workstation). Override `DB_*` values if your local PostgreSQL differs.
 
 ## Project structure
 
 ```
 app/
-  Console/          scheduled commands (later phases)
-  Enums/            backed enums for statuses and roles
-  Events/           domain events
-  Http/
-    Controllers/    thin HTTP layer
-    Middleware/     Inertia shared props, security headers
-    Requests/       form request validation
-  Jobs/             queued monitoring and notification work
-  Listeners/        event side effects
-  Models/           Eloquent models
-  Notifications/    email and Telegram channels
-  Policies/         workspace-scoped authorization
-  Services/         business logic (URL safety, monitoring, analytics)
-config/pulsewatch.php   plan limits, queues, retention, SSRF rules
-database/migrations/
-resources/js/
-  Components/       reusable UI (sidebar, header, metrics, badges, empty states)
-  Layouts/          application shell
-  Pages/            Inertia pages
-  types/            shared TypeScript contracts
-routes/
-tests/Unit, tests/Feature
-docs/
+  Console/Commands/   scheduler commands (dispatch, SSL scan, retention)
+  Enums/              roles, statuses, notification events
+  Http/Controllers/   thin web controllers (auth, workspace, admin)
+  Http/Middleware/    Inertia props, workspace membership, admin, security headers
+  Http/Requests/      validation (auth, monitors, status pages, notifications)
+  Jobs/               CheckMonitor, SendEmailAlert, SendTelegramAlert
+  Models/             UUID Eloquent models
+  Notifications/      mail notifications and invitations
+  Policies/           workspace, monitor, incident, status page authorization
+  Services/
+    Analytics/        aggregate queries and time series
+    Audit/            audit logging
+    Billing/          plan limits, subscriptions, payment gateway interface
+    Monitoring/       SSRF validator, safe HTTP client, incident engine, SSL inspector
+    Notifications/    dispatch, Telegram delivery
+    System/           health checks
+    Workspaces/       creation, invitations, membership rules
+config/pulsewatch.php plans, queues, retention, monitoring, SSRF rules
+database/migrations/  UUID schema
+database/seeders/     plans and demo workspace
+resources/js/         Vue pages, layouts and reusable components
+routes/web.php        authenticated, workspace, public status and admin routes
+docs/                 architecture, local setup, deployment, roadmap
 ```
 
-Architecture and the target database design are documented in [docs/architecture.md](docs/architecture.md).
+## Operational notes
 
-## Security posture (foundation)
+- **No payment provider is configured.** Plan changes are applied immediately, recorded in the audit log and exposed through a `PaymentGateway` interface. No fake credentials or API calls are included. Connect Stripe/Paddle/whatever before charging customers.
+- **Redis persistence** is disabled in the documented development command. Enable AOF/RDB or use a managed Redis for production.
+- **Email** uses the `log` mailer locally. Configure SMTP in `.env` for production.
+- **Scheduler** must run continuously; monitoring stops without `schedule:work` (or cron).
+- **Queue workers** must run continuously; alerts stay `pending` otherwise.
 
-- CSRF protection and secure session cookies via Laravel defaults.
-- Session, cache and queue data stored in Redis.
-- Baseline security headers on every web response.
-- Sensitive monitoring configuration will be encrypted at rest with Laravel's `encrypted` casts.
-- All user-supplied monitor URLs will pass through a single SSRF-safe HTTP client before any request is made.
-- Workspace authorization will be enforced by policies on the backend, never by hiding UI.
-- `.env` is git-ignored; `.env.example` contains placeholders only.
-
-## Status
-
-| Phase | Scope | Status |
-|---|---|---|
-| 1 | Foundation, environment, Inertia/Vue, health checks | ✅ Complete |
-| 2 | Authentication, workspaces, RBAC | Next |
-| 3 | Monitor management, SSRF protection | Planned |
-| 4 | Queue-based monitoring engine | Planned |
-| 5 | Incident lifecycle | Planned |
-| 6 | Email / Telegram notifications | Planned |
-| 7 | Dashboard and analytics | Planned |
-| 8 | SSL, status pages, billing, audit logs | Planned |
-| 9 | Production hardening | Planned |
+Detailed setup: [docs/local-development.md](docs/local-development.md). Architecture: [docs/architecture.md](docs/architecture.md). Deployment and backups: [docs/deployment.md](docs/deployment.md). Roadmap: [docs/roadmap.md](docs/roadmap.md).

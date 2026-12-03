@@ -1,83 +1,94 @@
 # Roadmap
 
-Each phase ends with formatting, type checks and passing tests. A feature is not complete until it has implementation and relevant tests.
+All planned application phases are implemented. The remaining items are external integrations or scale work that require a provider decision or production traffic data.
 
 ## Phase 1 — Foundation ✅
 
-- [x] Inspect repository and toolchain.
-- [x] Laravel 12 + PHP 8.3 installed.
-- [x] PostgreSQL configured (native cluster + test database).
-- [x] Redis configured for cache, sessions and queues.
-- [x] Inertia.js + Vue 3 + TypeScript + Tailwind 4 wired.
-- [x] Application shell (sidebar, header, overview, reusable components).
-- [x] Central configuration for plans, queues, retention and SSRF rules.
-- [x] Health checks for PostgreSQL and Redis.
-- [x] Baseline security headers.
-- [x] Feature/unit tests and documentation.
+- [x] Laravel 12 + PHP 8.3, native toolchain.
+- [x] PostgreSQL and Redis configured natively (no Docker).
+- [x] Inertia.js + Vue 3 + TypeScript + Tailwind 4.
+- [x] Application shell, reusable components, responsive layout.
+- [x] Config for plans, queues, retention, SSL thresholds and SSRF rules.
+- [x] Health checks, security headers, tests and documentation.
 
-## Phase 2 — Authentication and workspaces
+## Phase 2 — Authentication and workspaces ✅
 
-- [ ] Registration, login, logout, email verification, password reset.
-- [ ] Profile and account settings.
-- [ ] Rate limiting and brute-force protection.
-- [ ] Workspace CRUD, invitations, membership, role assignment.
-- [ ] Owner/Admin/Member/Viewer policies and gates.
-- [ ] Workspace switching and isolation tests.
-- [ ] Prevent admins from removing or demoting owners.
+- [x] Registration, login, logout, email verification, password reset.
+- [x] Profile and password settings.
+- [x] Login rate limiting and session regeneration.
+- [x] Workspace CRUD and switching.
+- [x] Email invitations and acceptance.
+- [x] Owner/Admin/Member/Viewer roles and policies.
+- [x] Owner protection from admin demotion/removal; explicit ownership transfer.
+- [x] Workspace isolation tests.
 
-## Phase 3 — Monitor management
+## Phase 3 — Monitor management ✅
 
-- [ ] Monitor CRUD with Form Requests.
-- [ ] HTTP methods, headers, body, expected status/content, timeout, interval, retries.
-- [ ] Encrypted headers and request bodies at rest.
-- [ ] Plan limits enforced server-side (monitor count + minimum interval).
-- [ ] `SafeHttpClient`: scheme allowlist, DNS/IP validation, metadata blocking, redirect revalidation, response cap.
-- [ ] SSRF test suite (IPv4, IPv6, DNS rebinding, redirects).
+- [x] Monitor CRUD, pause/resume, run-now.
+- [x] Methods, headers, body, expected status/content, timeout, interval, thresholds.
+- [x] Encrypted monitor headers and bodies.
+- [x] Server-side plan limits (count and minimum interval).
+- [x] SSRF-safe URL validation: schemes, credentials, DNS, private/reserved ranges, metadata, ports.
+- [x] IP pinning, redirect revalidation, redirect cap, response size cap.
+- [x] SSRF test suite.
 
-## Phase 4 — Monitoring engine
+## Phase 4 — Monitoring engine ✅
 
-- [ ] `CheckMonitor` job on the `monitoring` queue.
-- [ ] Scheduler dispatch with per-monitor cache locks (no duplicates).
-- [ ] Response time, status code, content assertions, timeout and connection errors.
-- [ ] Idempotent result persistence.
-- [ ] Retry/backoff policy and structured logging.
-- [ ] Retention command with aggregation.
+- [x] Queue-based checks on the `monitoring` queue.
+- [x] Scheduler dispatch with per-monitor Redis locks and atomic claiming.
+- [x] Response time, status codes, content assertions, timeouts and connection errors.
+- [x] Idempotent result persistence.
+- [x] Job retries/timeout and structured logs.
+- [x] Retention command.
 
-## Phase 5 — Incident management
+## Phase 5 — Incident management ✅
 
-- [ ] Failure and recovery thresholds.
-- [ ] Concurrency-safe incident creation (row locks, unique active incident).
-- [ ] Statuses: operational, degraded, down, recovering, resolved.
-- [ ] Incident timeline, error details and resolution history.
-- [ ] Incident lifecycle tests.
+- [x] Failure and recovery thresholds.
+- [x] Unique active incident per monitor via partial unique index.
+- [x] Statuses and recovery transitions.
+- [x] Incident timeline, error details and resolution history.
+- [x] Acknowledge and lifecycle tests.
 
-## Phase 6 — Notifications
+## Phase 6 — Notifications ✅
 
-- [ ] Email and Telegram channels.
-- [ ] Queued delivery with retries and logs.
-- [ ] Workspace and per-user preferences.
-- [ ] Alerts for down, recovery, operational, incident created/resolved, SSL expiry.
-- [ ] Credentials encrypted; never logged or exposed to the frontend.
+- [x] Email and Telegram channels.
+- [x] Queued delivery, retries and logs.
+- [x] Workspace event toggles and per-user preferences.
+- [x] Down, recovering, operational, incident created/resolved, SSL expiry.
+- [x] Encrypted Telegram credentials; no secrets in frontend or logs.
 
-## Phase 7 — Dashboard and analytics
+## Phase 7 — Dashboard and analytics ✅
 
-- [ ] Real overview metrics: totals, operational, down, active incidents, uptime, average response.
-- [ ] Uptime and response time charts with range filtering.
-- [ ] Aggregated queries and indexes; no full-table loads.
-- [ ] Monitor detail history.
+- [x] Real overview metrics and active incidents.
+- [x] Uptime and response-time charts.
+- [x] Incident frequency and per-monitor breakdown.
+- [x] 7/30/90-day ranges with SQL aggregation.
+- [x] Paginated monitoring history and indexes.
 
-## Phase 8 — Advanced features
+## Phase 8 — Advanced features ✅
 
-- [ ] SSL certificate inspection and expiry alerts.
-- [ ] Public status pages with a dedicated sanitized presentation layer.
-- [ ] Plans, subscriptions, usage records, upgrade/downgrade.
-- [ ] Payment gateway abstraction (no fabricated integrations or credentials).
-- [ ] Audit logs for sensitive actions.
+- [x] SSL inspection, issuer/expiry display and alerts.
+- [x] Public status pages with sanitized presentation.
+- [x] Maintenance announcements.
+- [x] Plans, subscriptions, usage limits, upgrades/downgrades.
+- [x] Modular `PaymentGateway` interface (manual mode until a provider is chosen).
+- [x] Invoice history structure.
+- [x] Audit logs.
+- [x] System administration.
 
-## Phase 9 — Production readiness
+## Phase 9 — Production readiness ✅
 
-- [ ] Security review (SSRF, authorization, headers, secrets).
-- [ ] Performance and database review (EXPLAIN, indexes, queue throughput).
-- [ ] Observability (structured logs, metrics, alerting).
-- [ ] Deployment documentation without container infrastructure.
-- [ ] Backup and recovery strategy, including PostgreSQL and Redis responsibilities.
+- [x] Security review and SSRF/authorization tests.
+- [x] Aggregate queries and database indexes.
+- [x] Structured logs and health endpoint.
+- [x] Native deployment documentation.
+- [x] Backup/recovery documentation.
+- [x] Retention and cleanup commands.
+
+## Intentionally external / future
+
+- [ ] Connect a real payment provider (Stripe/Paddle) behind `PaymentGateway`.
+- [ ] Monthly partitioning of `monitor_results` when row volume requires it.
+- [ ] Multi-region probe workers.
+- [ ] SSO/SAML and SCIM provisioning.
+- [ ] Webhook notification channel.

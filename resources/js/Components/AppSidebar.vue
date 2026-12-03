@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import AppIcon from '@/Components/AppIcon.vue';
+import type { SharedData } from '@/types';
 
 defineProps<{ open: boolean }>();
 defineEmits<{ close: [] }>();
@@ -9,48 +10,62 @@ defineEmits<{ close: [] }>();
 interface NavItem {
     label: string;
     icon: 'grid' | 'monitor' | 'alert' | 'globe' | 'chart' | 'users' | 'bell' | 'plug' | 'credit-card' | 'settings';
-    href?: string;
-    soon?: boolean;
+    path: string;
 }
 
-interface NavGroup {
-    label: string;
-    items: NavItem[];
-}
+const page = usePage<SharedData>();
+const workspace = computed(() => page.props.currentWorkspace);
+const switcherOpen = ref(false);
 
-const groups: NavGroup[] = [
-    {
-        label: 'Workspace',
-        items: [
-            { label: 'Overview', icon: 'grid', href: '/' },
-            { label: 'Monitors', icon: 'monitor', soon: true },
-            { label: 'Incidents', icon: 'alert', soon: true },
-            { label: 'Status pages', icon: 'globe', soon: true },
-            { label: 'Analytics', icon: 'chart', soon: true },
-        ],
-    },
-    {
-        label: 'Management',
-        items: [
-            { label: 'Team members', icon: 'users', soon: true },
-            { label: 'Notifications', icon: 'bell', soon: true },
-            { label: 'Integrations', icon: 'plug', soon: true },
-            { label: 'Subscription', icon: 'credit-card', soon: true },
-            { label: 'Settings', icon: 'settings', soon: true },
-        ],
-    },
-];
-
-const page = usePage();
-const currentUrl = computed(() => page.url.split('?')[0]);
-
-function isActive(href?: string): boolean {
-    if (!href) {
-        return false;
+const workspaceNav = computed<NavItem[]>(() => {
+    if (!workspace.value) {
+        return [];
     }
 
-    return href === '/' ? currentUrl.value === '/' : currentUrl.value.startsWith(href);
+    const base = `/workspaces/${workspace.value.slug}`;
+
+    return [
+        { label: 'Overview', icon: 'grid', path: base },
+        { label: 'Monitors', icon: 'monitor', path: `${base}/monitors` },
+        { label: 'Incidents', icon: 'alert', path: `${base}/incidents` },
+        { label: 'Status pages', icon: 'globe', path: `${base}/status-pages` },
+        { label: 'Analytics', icon: 'chart', path: `${base}/analytics` },
+    ];
+});
+
+const managementNav = computed<NavItem[]>(() => {
+    if (!workspace.value) {
+        return [];
+    }
+
+    const base = `/workspaces/${workspace.value.slug}`;
+
+    return [
+        { label: 'Team members', icon: 'users', path: `${base}/team` },
+        { label: 'Notifications', icon: 'bell', path: `${base}/notifications` },
+        { label: 'Integrations', icon: 'plug', path: `${base}/integrations` },
+        { label: 'Subscription', icon: 'credit-card', path: `${base}/subscription` },
+        { label: 'Settings', icon: 'settings', path: `${base}/settings` },
+    ];
+});
+
+function isActive(path: string): boolean {
+    const url = page.url.split('?')[0];
+
+    if (path.endsWith('/monitors') || path.endsWith('/incidents') || path.endsWith('/status-pages') || path.endsWith('/analytics')) {
+        return url.startsWith(path);
+    }
+
+    return url === path;
 }
+
+const usagePercent = computed(() => {
+    if (!workspace.value || workspace.value.monitors_limit === 0) {
+        return 0;
+    }
+
+    return Math.min(100, Math.round((workspace.value.monitors_used / workspace.value.monitors_limit) * 100));
+});
 </script>
 
 <template>
@@ -66,7 +81,7 @@ function isActive(href?: string): boolean {
         aria-label="Primary navigation"
     >
         <div class="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-            <Link href="/" class="flex items-center gap-2.5 pw-focus rounded-md">
+            <Link href="/" class="flex items-center gap-2.5 rounded-md pw-focus">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
                     <AppIcon name="activity" class="h-4.5 w-4.5" />
                 </span>
@@ -83,82 +98,120 @@ function isActive(href?: string): boolean {
             </button>
         </div>
 
-        <div class="px-3 pt-4">
+        <div class="relative px-3 pt-4">
             <button
                 type="button"
                 class="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-left hover:bg-slate-100 pw-focus"
+                :disabled="!workspace"
+                @click="switcherOpen = !switcherOpen"
             >
                 <span class="flex min-w-0 items-center gap-2.5">
-                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-900 text-[11px] font-semibold text-white">
-                        PW
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-900 text-[11px] font-semibold uppercase text-white">
+                        {{ workspace?.name?.slice(0, 2) ?? 'PW' }}
                     </span>
                     <span class="min-w-0">
-                        <span class="block truncate text-[13px] font-medium text-slate-900">Personal workspace</span>
-                        <span class="block text-[11px] text-slate-500">Free plan</span>
+                        <span class="block truncate text-[13px] font-medium text-slate-900">
+                            {{ workspace?.name ?? 'No workspace' }}
+                        </span>
+                        <span class="block text-[11px] capitalize text-slate-500">
+                            {{ workspace ? `${workspace.plan.name} plan` : 'Create a workspace' }}
+                        </span>
                     </span>
                 </span>
-                <AppIcon name="chevron-down" class="h-4 w-4 shrink-0 text-slate-400" />
+                <AppIcon name="chevron-down" class="h-4 w-4 shrink-0 text-slate-400" :class="switcherOpen ? 'rotate-180' : ''" />
             </button>
+
+            <div
+                v-if="switcherOpen"
+                class="absolute inset-x-3 top-[4.4rem] z-50 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+            >
+                <Link
+                    v-for="item in page.props.auth.workspaces"
+                    :key="item.id"
+                    :href="`/workspaces/${item.slug}`"
+                    class="flex items-center justify-between px-3 py-2 text-[12.5px] text-slate-700 hover:bg-slate-50"
+                    @click="switcherOpen = false"
+                >
+                    <span class="truncate">{{ item.name }}</span>
+                    <span v-if="item.slug === workspace?.slug" class="text-brand-600">
+                        <AppIcon name="check" class="h-4 w-4" />
+                    </span>
+                </Link>
+                <div class="mt-1 border-t border-slate-100 pt-1">
+                    <Link
+                        href="/workspaces/create"
+                        class="flex items-center gap-2 px-3 py-2 text-[12.5px] font-medium text-brand-700 hover:bg-brand-50"
+                        @click="switcherOpen = false"
+                    >
+                        <AppIcon name="plus" class="h-4 w-4" />
+                        New workspace
+                    </Link>
+                </div>
+            </div>
         </div>
 
         <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-            <div v-for="group in groups" :key="group.label">
-                <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    {{ group.label }}
-                </p>
+            <template v-if="workspace">
+                <div>
+                    <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Workspace</p>
+                    <ul class="space-y-0.5">
+                        <li v-for="item in workspaceNav" :key="item.label">
+                            <Link
+                                :href="item.path"
+                                class="flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors pw-focus"
+                                :class="isActive(item.path) ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+                            >
+                                <AppIcon :name="item.icon" class="h-4.5 w-4.5" :class="isActive(item.path) ? 'text-brand-600' : 'text-slate-400'" />
+                                {{ item.label }}
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
 
-                <ul class="space-y-0.5">
-                    <li v-for="item in group.items" :key="item.label">
-                        <Link
-                            v-if="item.href"
-                            :href="item.href"
-                            class="flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors pw-focus"
-                            :class="
-                                isActive(item.href)
-                                    ? 'bg-brand-50 text-brand-800'
-                                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                            "
-                        >
-                            <AppIcon
-                                :name="item.icon"
-                                class="h-4.5 w-4.5"
-                                :class="isActive(item.href) ? 'text-brand-600' : 'text-slate-400'"
-                            />
-                            {{ item.label }}
-                        </Link>
+                <div>
+                    <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Management</p>
+                    <ul class="space-y-0.5">
+                        <li v-for="item in managementNav" :key="item.label">
+                            <Link
+                                :href="item.path"
+                                class="flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors pw-focus"
+                                :class="isActive(item.path) ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'"
+                            >
+                                <AppIcon :name="item.icon" class="h-4.5 w-4.5" :class="isActive(item.path) ? 'text-brand-600' : 'text-slate-400'" />
+                                {{ item.label }}
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
 
-                        <span
-                            v-else
-                            class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium text-slate-400"
-                            :title="`${item.label} arrives in a later phase`"
-                        >
-                            <AppIcon :name="item.icon" class="h-4.5 w-4.5 text-slate-300" />
-                            {{ item.label }}
-                            <span class="ml-auto rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400">
-                                Soon
-                            </span>
-                        </span>
-                    </li>
-                </ul>
-            </div>
+                <div v-if="page.props.auth.user?.is_admin">
+                    <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+                    <Link
+                        href="/admin"
+                        class="flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                        <AppIcon name="shield" class="h-4.5 w-4.5 text-slate-400" />
+                        Administration
+                    </Link>
+                </div>
+            </template>
         </nav>
 
-        <div class="border-t border-slate-200 p-3">
+        <div v-if="workspace" class="border-t border-slate-200 p-3">
             <div class="rounded-lg bg-slate-50 p-3">
                 <div class="flex items-center justify-between text-[12px]">
-                    <span class="font-medium text-slate-700">Free plan</span>
-                    <span class="text-slate-500">0 / 5 monitors</span>
+                    <span class="font-medium capitalize text-slate-700">{{ workspace.plan.name }} plan</span>
+                    <span class="text-slate-500">{{ workspace.monitors_used }} / {{ workspace.monitors_limit }} monitors</span>
                 </div>
                 <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
-                    <div class="h-full w-0 rounded-full bg-brand-500" />
+                    <div class="h-full rounded-full bg-brand-500 transition-all" :style="{ width: `${usagePercent}%` }" />
                 </div>
-                <button
-                    type="button"
-                    class="mt-3 w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[12px] font-medium text-slate-700 hover:bg-slate-50"
-                    disabled
+                <Link
+                    :href="`/workspaces/${workspace.slug}/subscription`"
+                    class="mt-3 block w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-center text-[12px] font-medium text-slate-700 hover:bg-slate-50"
                 >
-                    Upgrade plan
-                </button>
+                    Manage plan
+                </Link>
             </div>
         </div>
     </aside>

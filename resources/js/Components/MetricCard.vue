@@ -6,7 +6,7 @@ withDefaults(
         label: string;
         value: string | number;
         hint?: string;
-        icon?: 'monitor' | 'check' | 'alert' | 'activity';
+        icon?: 'monitor' | 'check' | 'alert' | 'activity' | 'chart';
         tone?: 'neutral' | 'success' | 'danger' | 'warning';
     }>(),
     { tone: 'neutral', icon: 'monitor' },

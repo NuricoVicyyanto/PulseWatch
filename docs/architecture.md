@@ -1,109 +1,181 @@
 # Architecture
 
-PulseWatch starts as a **modular monolith**. Modules are separated by responsibility and namespace, not by network boundaries. This keeps transactions simple and avoids premature microservices while preserving a path to extraction if load demands it.
+PulseWatch is a **modular monolith**: domains are separated by namespace and responsibility, deployed as one Laravel application. Transactions stay simple, there is no premature network boundary, and modules can be extracted later if load demands it.
 
 ## Modules
 
-| Module | Responsibilities | Primary location |
+| Module | Responsibilities | Location |
 |---|---|---|
-| Authentication | Registration, login, verification, password reset, sessions | `routes/auth.php`, `app/Http/Controllers/Auth`, `app/Http/Requests/Auth` |
-| User management | Profile, account settings | `app/Models/User.php`, `app/Http/Controllers/Settings` |
-| Workspace management | Workspaces, membership, active workspace | `app/Models/Workspace.php`, `app/Services/Workspaces` |
-| RBAC | Owner / Admin / Member / Viewer, policies, gates | `app/Enums/WorkspaceRole.php`, `app/Policies` |
-| Monitor management | Monitor CRUD and validation | `app/Http/Controllers/MonitorController.php`, `app/Services/Monitors` |
-| Monitoring engine | Scheduling, safe HTTP execution, retries | `app/Jobs`, `app/Services/Monitoring`, `app/Console/Commands` |
-| Monitoring results | Result persistence, retention, aggregation | `app/Models/MonitorResult.php`, `app/Services/Monitoring` |
-| Incident management | Detection, lifecycle, timeline | `app/Services/Incidents`, `app/Models/Incident.php` |
-| Notification management | Channels, preferences, delivery logs | `app/Notifications`, `app/Services/Notifications` |
-| Analytics | Uptime, response time, incident trends | `app/Services/Analytics` |
-| Public status pages | Read-only public presentation | `app/Http/Controllers/StatusPageController.php` |
-| Subscription and billing | Plans, limits, usage, gateway abstraction | `app/Services/Billing`, `app/Models/Subscription.php` |
-| Audit logs | Sensitive action trail | `app/Services/Audit`, `app/Models/AuditLog.php` |
-| System administration | Platform-level administration | `app/Http/Controllers/Admin` |
+| Authentication | Registration, login, verification, reset, sessions | `app/Http/Controllers/Auth`, requests, routes |
+| User management | Profile, password, account settings | `SettingsController` |
+| Workspace management | Workspaces, switching, invitations, membership | `app/Services/Workspaces`, `WorkspaceController` |
+| RBAC | Owner/Admin/Member/Viewer, policies, gates | `app/Enums/WorkspaceRole.php`, `app/Policies` |
+| Monitor management | CRUD, validation, pause/resume, plan limits | `app/Http/Controllers/Workspaces/MonitorController.php` |
+| Monitoring engine | Scheduling, safe HTTP checks, retries, SSL | `app/Jobs`, `app/Services/Monitoring`, console commands |
+| Monitoring results | Persistence, history, retention | `MonitorResult`, prune command |
+| Incident management | Thresholds, lifecycle, timeline, duplicates | `IncidentManager`, `Incident`, `IncidentEvent` |
+| Notification management | Email/Telegram, preferences, delivery logs | `NotificationService`, jobs, notifications |
+| Analytics | Uptime, latency and incident aggregates | `AnalyticsService` |
+| Public status pages | Sanitized public presentation, announcements | `PublicStatusPageController`, `StatusPages/*` |
+| Subscription and billing | Plans, limits, usage, invoices, gateway interface | `app/Services/Billing`, `SubscriptionController` |
+| Audit logs | Sensitive action trail | `AuditLogger`, `AuditLogController` |
+| System administration | Platform stats and administrator management | `AdminController` |
 
 ## Request flow
 
 ```
 HTTP request
-  → middleware (session, CSRF, Inertia, security headers)
+  → session, CSRF, Inertia, security headers
+  → resolved workspace binding + EnsureWorkspaceMember
   → Form Request validation
   → Controller (thin)
   → Policy / Gate authorization
-  → Service (business rules, transactions)
-  → Model / database
-  → Inertia response
+  → Service (business rules, transactions, audit)
+  → Eloquent / PostgreSQL
+  → Inertia response (typed Vue page)
 ```
 
-Long-running work never happens inside a controller:
+Long-running work never runs in a web request.
+
+## Monitoring lifecycle
 
 ```
-Scheduler (every minute)
-  → dispatch CheckMonitor job per due monitor
-  → Redis locking prevents duplicate checks
-  → SafeHttpClient resolves + validates the destination
-  → MonitorResult persisted
-  → IncidentDetector evaluates thresholds
-  → Notification jobs dispatched per channel
+schedule:work (every minute)
+  → monitors:dispatch
+      → select enabled monitors with next_check_at <= now
+      → Cache::lock per monitor
+      → atomic UPDATE ... WHERE next_check_at <= now
+      → CheckMonitor::dispatch on "monitoring" queue
+  → worker: CheckMonitor
+      → WithoutOverlapping(monitor id)
+      → SafeHttpClient::check
+          → UrlValidator (scheme, host, DNS, IP ranges, port)
+          → Guzzle with CURLOPT_RESOLVE pinning the validated IP
+          → manual redirect loop, revalidated each hop, max 3
+          → 1 MiB body cap
+          → SslInspector for HTTPS
+      → MonitorCheckService (row lock)
+          → MonitorResult
+          → consecutive counters and monitor status
+          → IncidentManager (failure/recovery thresholds)
+      → NotificationService (after commit)
+          → notification_logs + queued email/Telegram jobs
 ```
+
+### Duplicate and race protection
+
+- Redis lock + atomic claim prevents duplicate scheduler dispatch.
+- `WithoutOverlapping` prevents concurrent checks of one monitor.
+- `SELECT ... FOR UPDATE` serializes failure/recovery transitions.
+- A PostgreSQL partial unique index (`resolved_at IS NULL`) guarantees one active incident per monitor.
+- Incident creation catches the unique violation inside a savepoint, so concurrent inserts degrade safely.
+
+### Job failure handling
+
+- `CheckMonitor`: 3 tries, 90s timeout, dedicated queue.
+- HTTP failures (timeouts, 5xx, content mismatch) are recorded as results, not job failures.
+- Unexpected exceptions retry with backoff.
+- Notifications: 3 tries, 30s backoff, per-channel logs.
 
 ## Queues
 
-| Queue | Purpose | Notes |
-|---|---|---|
-| `monitoring` | HTTP checks and incident evaluation | Dedicated workers, strict timeouts |
-| `notifications` | Email and Telegram delivery | Retried independently |
-| `default` | Everything else | Low latency |
+| Queue | Purpose |
+|---|---|
+| `monitoring` | HTTP checks and incident evaluation |
+| `notifications` | Email and Telegram delivery |
+| `default` | Everything else |
 
-Queue names are configured in `config/pulsewatch.php` and `.env`.
-
-## Database design (target)
-
-All primary keys are UUIDs. Every workspace-owned table carries `workspace_id` and is indexed for workspace-scoped queries.
-
-| Table | Key columns | Notes |
-|---|---|---|
-| `users` | id, name, email, password | Email unique |
-| `workspaces` | id, name, slug, owner_id | Slug unique |
-| `workspace_members` | workspace_id, user_id, role | Unique pair; role enum |
-| `plans` | id, key, name, max_monitors, min_interval_minutes, price_cents | Seeded from config |
-| `subscriptions` | id, workspace_id, plan_id, status, period bounds | One active per workspace |
-| `monitors` | id, workspace_id, name, url, method, headers (encrypted), body (encrypted), expected_status, expected_content, timeout, interval, failure_threshold, recovery_threshold, enabled, status | Index `(workspace_id, enabled, next_check_at)` |
-| `monitor_results` | id, monitor_id, workspace_id, checked_at, status, status_code, response_time_ms, error_type, error_message, ssl_expires_at | Index `(monitor_id, checked_at)`; retention 90 days |
-| `incidents` | id, workspace_id, monitor_id, status, started_at, resolved_at, failure_count | Partial unique index for one active incident per monitor |
-| `incident_events` | id, incident_id, type, message, occurred_at | Timeline |
-| `notification_channels` | id, workspace_id, type, config (encrypted), enabled | Email / Telegram |
-| `notification_preferences` | id, workspace_id, user_id, event, channel_id, enabled | Granular opt-in |
-| `notification_logs` | id, workspace_id, incident_id, channel_id, event, status, error, sent_at | Delivery audit |
-| `status_pages` | id, workspace_id, name, slug, is_public | Slug unique |
-| `status_page_monitors` | status_page_id, monitor_id, display_order | Pivot |
-| `usage_records` | id, workspace_id, metric, value, recorded_at | Billing / limits |
-| `audit_logs` | id, workspace_id, user_id, action, subject_type, subject_id, metadata, ip_address | Append-only |
-
-### Indexing and volume
-
-- `monitor_results (monitor_id, checked_at DESC)` for history and charts.
-- `monitors (workspace_id, enabled, next_check_at)` for due-monitor polling.
-- `incidents (workspace_id, status, started_at DESC)` for dashboards.
-- Aggregate before pruning. Partition `monitor_results` by month only when row counts justify it; do not add partitioning in the initial schema.
+Names are configurable in `config/pulsewatch.php` and `.env`. Run workers independently so a slow target cannot starve alerts.
 
 ## SSRF model
 
-All monitoring traffic goes through one `SafeHttpClient` service:
-
-1. Accept only `http` and `https` schemes.
-2. Resolve the hostname and reject blocked hosts.
-3. Reject loopback, private, link-local, multicast, reserved and cloud-metadata addresses (IPv4 and IPv6, including IPv4-mapped IPv6).
-4. Pin the validated IP for the request where possible.
-5. Disable automatic redirects and revalidate every hop, with a maximum of 3 redirects.
-6. Enforce connection and total timeouts and a response size cap.
-7. Never log headers, bodies or credentials.
-
-Block lists live in `config/pulsewatch.php` so they can be extended without code changes.
+1. Only `http` and `https`.
+2. No embedded credentials in URLs.
+3. Reject blocked hostnames and single-label hosts.
+4. Resolve A/AAAA records; reject when resolution fails.
+5. Reject loopback, private, link-local, CGNAT, multicast, reserved and metadata ranges (IPv4, IPv6 and IPv4-mapped IPv6).
+6. Reject blocked ports (SSH, SMTP, PostgreSQL, Redis, MongoDB, etc.).
+7. Pin the validated IP with curl's `CURLOPT_RESOLVE` to defeat DNS rebinding.
+8. Disable automatic redirects; revalidate every `Location`, cap at 3.
+9. Strip `Authorization`, `Cookie` and `Proxy-Authorization` on cross-host redirects.
+10. Cap the response body at 1 MiB and enforce connection/total timeouts.
+11. Never persist or log request headers/bodies in errors.
 
 ## Authorization model
 
-- Every workspace-scoped query filters by the authenticated user's memberships.
-- Policies receive the workspace and membership, not just the model.
-- Role hierarchy: Owner > Admin > Member > Viewer.
-- An Admin can never demote or remove the Owner; ownership transfer is explicit.
-- Server-side enforcement is mandatory; UI hiding is cosmetic only.
+- Every workspace route uses `EnsureWorkspaceMember`; non-members receive 403.
+- Policies receive the acting user and the model's workspace:
+  - Owner: full control, billing, deletion, ownership transfer.
+  - Admin: monitors, status pages, team, notifications, audit logs.
+  - Member: monitors, incidents, status pages.
+  - Viewer: read-only.
+- Admins cannot modify/remove other admins or the owner.
+- Owners cannot be demoted or removed; ownership transfer is an explicit owner action.
+- All checks are server-side; hidden UI is cosmetic only.
+
+## Database design
+
+UUID primary keys throughout (Laravel `HasUuids`).
+
+| Table | Purpose / key indexes |
+|---|---|
+| `users` | UUID, email unique, `is_admin` |
+| `workspaces` | slug unique, owner FK, settings JSONB |
+| `workspace_members` | unique `(workspace_id,user_id)`, role |
+| `workspace_invitations` | unique `(workspace_id,email)`, token, expiry |
+| `plans` | string key, monitor/interval limits |
+| `subscriptions` | one per workspace, plan FK |
+| `subscription_invoices` | billing history |
+| `monitors` | interval/thresholds, encrypted headers/body, TLS metadata; indexes `(workspace_id,is_enabled)`, `(is_enabled,next_check_at)` |
+| `monitor_results` | `(monitor_id,checked_at)`, `(workspace_id,checked_at)`, status indexes |
+| `incidents` | active unique per monitor, workspace/status/started index |
+| `incident_events` | timeline |
+| `notification_channels` | encrypted config, type/name unique per workspace |
+| `notification_preferences` | per-user event toggles, expression unique index |
+| `notification_logs` | delivery audit, incident/event index |
+| `status_pages` | slug unique, visibility |
+| `status_page_monitors` | ordered pivot |
+| `status_page_announcements` | maintenance/info messages, active window |
+| `usage_records` | metric snapshots |
+| `audit_logs` | append-only action trail |
+
+### Query strategy
+
+- Dashboard: single aggregate over the last 30 days + 10 recent results.
+- Analytics: `date_trunc` aggregates grouped by day; no result rows loaded into PHP.
+- Monitor list: one grouped aggregate for all monitors on the page.
+- Monitor detail: paginated results (30 per page).
+- Status page: selected monitors only, 90-day uptime, last 30 days of incidents.
+- Retention prunes in batches of 1000.
+
+Partition `monitor_results` monthly only when row counts justify it; index and retention are sufficient initially.
+
+## Notification pipeline
+
+```
+Domain event → NotificationService
+  → check workspace event toggle
+  → verified members (email) with per-user preference
+  → enabled Telegram channels
+  → notification_logs (pending)
+  → SendEmailAlert / SendTelegramAlert jobs
+  → retry 3× → sent/failed + error
+```
+
+Credentials are encrypted with Laravel's `encrypted:array` cast and hidden from serialization.
+
+## Public status pages
+
+Only sanitized fields cross the public boundary:
+
+- page name, description, announcement text;
+- monitor name, status, 90-day uptime, last-check timestamp;
+- monitor name, incident status/timestamps/duration.
+
+Never exposed: URLs, headers, bodies, tokens, internal errors, workspace members or billing data. Private pages return 404.
+
+## Subscription enforcement
+
+`config/pulsewatch.php` is the single source of truth seeded into `plans`. `PlanLimitService` enforces monitor count and minimum interval on every create/update. Downgrades are rejected when current monitor usage exceeds the target plan. Plan changes are owner-only and audited.
+
+`PaymentGateway` is the integration seam. The default `ManualPaymentGateway` applies changes without charging and records `manual` as the reference. No provider credentials or fabricated API calls are included.
