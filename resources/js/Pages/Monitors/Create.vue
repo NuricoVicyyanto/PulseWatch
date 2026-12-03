@@ -11,6 +11,7 @@ defineProps<{
     minInterval: number;
     monitorLimit: number;
     monitorsUsed: number;
+    agents: Array<{ id: string; name: string; is_online: boolean }>;
 }>();
 
 const page = usePage<SharedData>();
@@ -38,6 +39,7 @@ const slug = computed(() => page.props.currentWorkspace?.slug ?? '');
                 :min-interval="minInterval"
                 :submit-url="`/workspaces/${slug}/monitors`"
                 :cancel-url="`/workspaces/${slug}/monitors`"
+                :agents="agents"
                 method="post"
             />
         </div>

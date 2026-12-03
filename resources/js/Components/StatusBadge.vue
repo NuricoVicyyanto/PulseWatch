@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-type Status = 'operational' | 'degraded' | 'down' | 'recovering' | 'paused';
+type Status = 'operational' | 'degraded' | 'down' | 'recovering' | 'paused' | 'maintenance';
 
 const props = defineProps<{ status: Status; label?: string }>();
 
@@ -11,6 +11,7 @@ const config: Record<Status, { label: string; text: string; dot: string }> = {
     down: { label: 'Down', text: 'text-red-700', dot: 'bg-red-500' },
     recovering: { label: 'Recovering', text: 'text-sky-700', dot: 'bg-sky-500' },
     paused: { label: 'Paused', text: 'text-slate-500', dot: 'bg-slate-400' },
+    maintenance: { label: 'Maintenance', text: 'text-sky-700', dot: 'bg-sky-500' },
 };
 
 const current = computed(() => config[props.status]);

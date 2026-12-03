@@ -66,7 +66,7 @@ class MonitorController extends Controller
         });
 
         $counts = $workspace->monitors()
-            ->selectRaw("count(*) as total, sum(case when status = 'operational' then 1 else 0 end) as operational, sum(case when status = 'down' then 1 else 0 end) as down, sum(case when status = 'paused' then 1 else 0 end) as paused")
+            ->selectRaw("count(*) as total, sum(case when status = 'operational' then 1 else 0 end) as operational, sum(case when status = 'down' then 1 else 0 end) as down, sum(case when status = 'paused' then 1 else 0 end) as paused, sum(case when status = 'maintenance' then 1 else 0 end) as maintenance")
             ->first();
 
         return Inertia::render('Monitors/Index', [
@@ -77,6 +77,7 @@ class MonitorController extends Controller
                 'operational' => (int) ($counts->operational ?? 0),
                 'down' => (int) ($counts->down ?? 0),
                 'paused' => (int) ($counts->paused ?? 0),
+                'maintenance' => (int) ($counts->maintenance ?? 0),
             ],
             'canManage' => $request->user()->can('manageMonitors', $workspace),
         ]);
@@ -92,6 +93,7 @@ class MonitorController extends Controller
             'minInterval' => $plan->min_interval_minutes,
             'monitorLimit' => $plan->max_monitors,
             'monitorsUsed' => $workspace->monitors()->count(),
+            'agents' => $this->agentOptions($workspace),
         ]);
     }
 
@@ -129,6 +131,18 @@ class MonitorController extends Controller
                 'checked_at' => $result->checked_at->toIso8601String(),
             ]);
 
+        $maintenanceWindows = $monitor->maintenanceWindows()
+            ->orderByDesc('starts_at')
+            ->limit(20)
+            ->get()
+            ->map(fn ($window): array => [
+                'id' => $window->id,
+                'title' => $window->title,
+                'starts_at' => $window->starts_at->toIso8601String(),
+                'ends_at' => $window->ends_at->toIso8601String(),
+                'is_active' => $window->starts_at->isPast() && $window->ends_at->isFuture(),
+            ]);
+
         $incidents = $monitor->incidents()
             ->latest('started_at')
             ->limit(10)
@@ -163,6 +177,7 @@ class MonitorController extends Controller
                 'ssl_expires_at' => $monitor->ssl_expires_at?->toIso8601String(),
                 'ssl_issuer' => $monitor->ssl_issuer,
                 'created_at' => $monitor->created_at?->toIso8601String(),
+                'agent' => $monitor->agent?->name,
                 'uptime' => [
                     'day' => $monitor->uptimePercentage(1),
                     'week' => $monitor->uptimePercentage(7),
@@ -171,6 +186,7 @@ class MonitorController extends Controller
             ],
             'results' => $results,
             'incidents' => $incidents,
+            'maintenanceWindows' => $maintenanceWindows,
             'canManage' => $request->user()->can('update', $monitor),
         ]);
     }
@@ -201,8 +217,10 @@ class MonitorController extends Controller
                 'failure_threshold' => $monitor->failure_threshold,
                 'recovery_threshold' => $monitor->recovery_threshold,
                 'is_enabled' => $monitor->is_enabled,
+                'agent_id' => $monitor->agent_id,
             ],
             'minInterval' => $plan->min_interval_minutes,
+            'agents' => $this->agentOptions($workspace),
         ]);
     }
 
@@ -217,16 +235,17 @@ class MonitorController extends Controller
         $data = $request->monitorData();
         $wasEnabled = $monitor->is_enabled;
         $urlChanged = $monitor->url !== $data['url'] || $monitor->method !== $data['method'];
+        $agentChanged = $monitor->agent_id !== ($data['agent_id'] ?? null);
 
         if (! $data['is_enabled']) {
             $data['status'] = MonitorStatus::Paused;
             $data['next_check_at'] = null;
         } else {
             $data['status'] = $wasEnabled ? $monitor->status : MonitorStatus::Operational;
-            $data['next_check_at'] = $urlChanged || ! $wasEnabled ? now() : $monitor->next_check_at;
+            $data['next_check_at'] = $urlChanged || $agentChanged || ! $wasEnabled ? now() : $monitor->next_check_at;
         }
 
-        if ($urlChanged) {
+        if ($urlChanged || $agentChanged) {
             $data['consecutive_failures'] = 0;
             $data['consecutive_successes'] = 0;
         }
@@ -291,8 +310,30 @@ class MonitorController extends Controller
         $this->authorize('run', $monitor);
         abort_unless($monitor->workspace_id === $workspace->id, 404);
 
+        if ($monitor->agent_id !== null) {
+            $monitor->update(['next_check_at' => now()]);
+
+            return back()->with('success', 'Check queued for the agent.');
+        }
+
         CheckMonitor::dispatch($monitor->id);
 
         return back()->with('success', 'A check has been queued.');
+    }
+
+    /**
+     * @return array<int, array{id: string, name: string, is_online: bool}>
+     */
+    private function agentOptions(Workspace $workspace): array
+    {
+        return $workspace->agents()
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($agent): array => [
+                'id' => $agent->id,
+                'name' => $agent->name,
+                'is_online' => $agent->isOnline(),
+            ])
+            ->all();
     }
 }

@@ -143,6 +143,14 @@ class Workspace extends Model
         return $this->hasMany(AuditLog::class);
     }
 
+    /**
+     * @return HasMany<Agent, $this>
+     */
+    public function agents(): HasMany
+    {
+        return $this->hasMany(Agent::class);
+    }
+
     public function roleFor(User $user): ?WorkspaceRole
     {
         return $user->roleIn($this);

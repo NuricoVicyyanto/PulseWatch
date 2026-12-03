@@ -41,7 +41,7 @@ class CheckMonitor implements ShouldQueue
     {
         $monitor = Monitor::query()->find($this->monitorId);
 
-        if (! $monitor || ! $monitor->is_enabled) {
+        if (! $monitor || ! $monitor->is_enabled || $monitor->agent_id !== null) {
             return;
         }
 

@@ -125,4 +125,31 @@ class MonitorManagementTest extends TestCase
             ->get("/workspaces/{$workspaceB->slug}/monitors/{$monitor->id}")
             ->assertNotFound();
     }
+
+    public function test_maintenance_windows_can_be_scheduled_and_removed(): void
+    {
+        $workspace = $this->makeWorkspace();
+        $monitor = Monitor::factory()->create(['workspace_id' => $workspace->id]);
+
+        $this->actingAs($workspace->owner)
+            ->post("/workspaces/{$workspace->slug}/monitors/{$monitor->id}/maintenance", [
+                'title' => 'Database upgrade',
+                'starts_at' => now()->addHour()->toDateTimeString(),
+                'ends_at' => now()->addHours(2)->toDateTimeString(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('maintenance_windows', [
+            'monitor_id' => $monitor->id,
+            'title' => 'Database upgrade',
+        ]);
+
+        $window = $monitor->maintenanceWindows()->firstOrFail();
+
+        $this->actingAs($workspace->owner)
+            ->delete("/workspaces/{$workspace->slug}/monitors/{$monitor->id}/maintenance/{$window->id}")
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('maintenance_windows', ['id' => $window->id]);
+    }
 }

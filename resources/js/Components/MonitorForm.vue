@@ -18,6 +18,7 @@ export interface MonitorFormData {
     failure_threshold: number;
     recovery_threshold: number;
     is_enabled: boolean;
+    agent_id: string | null;
 }
 
 const props = defineProps<{
@@ -26,6 +27,7 @@ const props = defineProps<{
     submitUrl: string;
     cancelUrl: string;
     method: 'post' | 'put';
+    agents?: Array<{ id: string; name: string; is_online: boolean }>;
 }>();
 
 const form = useForm<MonitorFormData>({
@@ -42,6 +44,7 @@ const form = useForm<MonitorFormData>({
     failure_threshold: props.monitor?.failure_threshold ?? 3,
     recovery_threshold: props.monitor?.recovery_threshold ?? 2,
     is_enabled: props.monitor?.is_enabled ?? true,
+    agent_id: props.monitor?.agent_id ?? '',
 });
 
 const hasBody = computed(() => !['GET', 'HEAD'].includes(form.method));
@@ -100,8 +103,20 @@ function submit(): void {
                     <input id="url" v-model="form.url" type="url" required class="pw-input font-mono text-[12.5px]" :class="{ 'pw-input-error': form.errors.url }" placeholder="https://api.example.com/health" />
                     <p v-if="form.errors.url" class="pw-error">{{ form.errors.url }}</p>
                     <p class="mt-1.5 text-[11.5px] text-slate-500">
-                        Private and metadata addresses are blocked.
+                        Private and metadata addresses are blocked for cloud checks.
                     </p>
+                </div>
+
+                <div>
+                    <label class="pw-label" for="agent">Checker</label>
+                    <select id="agent" v-model="form.agent_id" class="pw-select">
+                        <option value="">PulseWatch cloud</option>
+                        <option v-for="agent in agents" :key="agent.id" :value="agent.id">
+                            {{ agent.name }}{{ agent.is_online ? '' : ' (offline)' }}
+                        </option>
+                    </select>
+                    <p v-if="form.errors.agent_id" class="pw-error">{{ form.errors.agent_id }}</p>
+                    <p class="mt-1.5 text-[11.5px] text-slate-500">Agents can reach private URLs.</p>
                 </div>
             </div>
         </section>

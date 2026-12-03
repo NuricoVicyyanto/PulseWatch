@@ -14,11 +14,14 @@ Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4,
 - **Monitoring engine**: queue-based `CheckMonitor` jobs, Redis locks, atomic due-monitor claiming, scheduler, retries, response-time capture, SSL inspection, structured logs.
 - **SSRF protection**: centralized URL validator with DNS resolution, private/loopback/link-local/metadata blocking, IP pinning, redirect revalidation and response size cap.
 - **Incidents**: threshold detection, single active incident per monitor (partial unique index), timeline, acknowledgement, recovery and resolution, duplicate prevention.
-- **Notifications**: email and Telegram, per-event workspace toggles and per-user delivery preferences, queued retries, delivery logs, encrypted Telegram credentials.
+- **Notifications**: email, Telegram and webhook (Slack, Discord, HTTP), per-event toggles, retries, delivery logs and encrypted credentials.
 - **SSL monitoring**: expiry, issuer and remaining days on monitor pages, scheduled expiry alerts.
 - **Dashboard and analytics**: live metrics, uptime/response charts, incident frequency, per-monitor breakdowns, 7/30/90-day ranges.
 - **Public status pages**: custom name/slug, selected monitors, sanitized status and uptime, incident history, scheduled maintenance announcements.
 - **Free plan**: 5 monitors and a 5-minute minimum interval. Billing and paid plans are disabled for now.
+- **Private-network agents**: run checks inside your network with hashed agent tokens and a polling API.
+- **Maintenance windows**: suppress incidents and alerts during planned work per monitor.
+- **Onboarding**: new accounts get a free workspace and a three-step setup panel.
 - **Audit logs**: sensitive workspace actions with actor, IP and metadata.
 - **System administration**: platform stats, user/workspace listings, administrator toggles.
 
@@ -130,7 +133,7 @@ schedule:work → monitors:dispatch (every minute)
 ## Testing and quality
 
 ```bash
-php artisan test          # 64 tests, feature + unit, PostgreSQL
+php artisan test          # 76 tests, feature + unit, PostgreSQL
 ./vendor/bin/pint --test  # PSR-12 / Laravel formatting
 npm run typecheck         # vue-tsc
 npm run build             # production assets
@@ -156,6 +159,7 @@ app/
     Audit/            audit logging
     Billing/          free-plan limits, billing code retained for later
     Monitoring/       SSRF validator, safe HTTP client, incident engine, SSL inspector
+    Notifications/    email, Telegram, webhook delivery
     Notifications/    dispatch, Telegram delivery
     System/           health checks
     Workspaces/       creation, invitations, membership rules
@@ -170,6 +174,7 @@ docs/                 architecture, local setup, deployment, roadmap
 ## Operational notes
 
 - **Billing is disabled.** Every workspace uses the free plan. The payment gateway interface remains in the codebase for later.
+- **Agents** poll `/api/agent/jobs` over HTTPS. Keep the token secret and run the agent under a process supervisor.
 - **Redis persistence** is disabled in the documented development command. Enable AOF/RDB or use a managed Redis for production.
 - **Email** uses the `log` mailer locally. Configure SMTP in `.env` for production.
 - **Scheduler** must run continuously; monitoring stops without `schedule:work` (or cron).

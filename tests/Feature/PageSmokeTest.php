@@ -64,6 +64,7 @@ class PageSmokeTest extends TestCase
             "/workspaces/{$workspace->slug}/status-pages/{$statusPage->id}/edit",
             "/workspaces/{$workspace->slug}/analytics",
             "/workspaces/{$workspace->slug}/team",
+            "/workspaces/{$workspace->slug}/agents",
             "/workspaces/{$workspace->slug}/notifications",
             "/workspaces/{$workspace->slug}/integrations",
             "/workspaces/{$workspace->slug}/settings",

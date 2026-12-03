@@ -10,7 +10,7 @@ defineEmits<{ close: [] }>();
 
 interface NavItem {
     label: string;
-    icon: 'grid' | 'monitor' | 'alert' | 'globe' | 'chart' | 'users' | 'bell' | 'plug' | 'credit-card' | 'settings';
+    icon: 'grid' | 'monitor' | 'alert' | 'globe' | 'chart' | 'users' | 'bell' | 'plug' | 'credit-card' | 'settings' | 'server';
     path: string;
 }
 
@@ -43,6 +43,7 @@ const managementNav = computed<NavItem[]>(() => {
 
     return [
         { label: 'Team members', icon: 'users', path: `${base}/team` },
+        { label: 'Agents', icon: 'server', path: `${base}/agents` },
         { label: 'Notifications', icon: 'bell', path: `${base}/notifications` },
         { label: 'Integrations', icon: 'plug', path: `${base}/integrations` },
         { label: 'Settings', icon: 'settings', path: `${base}/settings` },

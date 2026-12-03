@@ -77,6 +77,7 @@ export function statusLabel(status: string): string {
         down: 'Down',
         recovering: 'Recovering',
         paused: 'Paused',
+        maintenance: 'Maintenance',
         resolved: 'Resolved',
         active: 'Active',
         pending: 'Pending',
@@ -87,13 +88,17 @@ export function statusLabel(status: string): string {
     return labels[status] ?? status;
 }
 
-export function statusTone(status: string): 'operational' | 'degraded' | 'down' | 'recovering' | 'paused' {
+export function statusTone(status: string): 'operational' | 'degraded' | 'down' | 'recovering' | 'paused' | 'maintenance' {
     if (['operational', 'resolved', 'sent'].includes(status)) {
         return 'operational';
     }
 
     if (status === 'degraded') {
         return 'degraded';
+    }
+
+    if (status === 'maintenance') {
+        return 'maintenance';
     }
 
     if (['down', 'failed'].includes(status)) {

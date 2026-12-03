@@ -39,6 +39,7 @@ export interface SharedData {
     flash: {
         success: string | null;
         error: string | null;
+        agent_token?: string | null;
     };
     [key: string]: unknown;
 }

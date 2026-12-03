@@ -9,6 +9,7 @@ enum MonitorStatus: string
     case Down = 'down';
     case Recovering = 'recovering';
     case Paused = 'paused';
+    case Maintenance = 'maintenance';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum MonitorStatus: string
             self::Down => 'Down',
             self::Recovering => 'Recovering',
             self::Paused => 'Paused',
+            self::Maintenance => 'Maintenance',
         };
     }
 

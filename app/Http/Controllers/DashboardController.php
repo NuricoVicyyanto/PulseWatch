@@ -51,6 +51,11 @@ class DashboardController extends Controller
             'recentResults' => $recentResults,
             'activeIncidents' => $activeIncidents,
             'series' => $analytics->series($workspace, 14),
+            'onboarding' => [
+                'has_monitors' => $workspace->monitors()->exists(),
+                'has_alerts' => $workspace->notificationChannels()->where('is_enabled', true)->exists(),
+                'has_status_page' => $workspace->statusPages()->exists(),
+            ],
             'workspace' => [
                 'name' => $workspace->name,
                 'slug' => $workspace->slug,

@@ -71,6 +71,10 @@ All planned application phases are implemented. The remaining items are external
 - [x] Public status pages with sanitized presentation.
 - [x] Maintenance announcements.
 - [x] Free-plan limits (5 monitors, 5-minute minimum interval).
+- [x] Onboarding panel for new workspaces.
+- [x] Maintenance windows that suppress alerts.
+- [x] Webhook notifications for Slack, Discord and HTTP.
+- [x] Private-network agents with hashed tokens and polling API.
 - [ ] Billing, paid plans and payment provider integration are disabled for now. Schema and `PaymentGateway` remain in place for later.
 - [x] Audit logs.
 - [x] System administration.

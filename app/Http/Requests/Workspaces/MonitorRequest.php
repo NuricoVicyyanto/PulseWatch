@@ -38,6 +38,11 @@ class MonitorRequest extends FormRequest
             'failure_threshold' => ['required', 'integer', 'between:1,10'],
             'recovery_threshold' => ['required', 'integer', 'between:1,10'],
             'is_enabled' => ['required', 'boolean'],
+            'agent_id' => [
+                'nullable',
+                'uuid',
+                Rule::exists('agents', 'id')->where('workspace_id', $this->route('workspace')?->id),
+            ],
         ];
     }
 
@@ -59,7 +64,11 @@ class MonitorRequest extends FormRequest
                 }
 
                 try {
-                    UrlValidator::make()->validate((string) $this->input('url'));
+                    $validatorService = filled($this->input('agent_id'))
+                        ? UrlValidator::forAgent()
+                        : UrlValidator::make();
+
+                    $validatorService->validate((string) $this->input('url'));
                 } catch (UnsafeUrlException $exception) {
                     $validator->errors()->add('url', $exception->getMessage());
                 }

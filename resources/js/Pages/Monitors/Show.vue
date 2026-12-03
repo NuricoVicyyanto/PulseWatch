@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
@@ -40,10 +40,12 @@ const props = defineProps<{
         ssl_expires_at: string | null;
         ssl_issuer: string | null;
         created_at: string | null;
+        agent: string | null;
         uptime: { day: number | null; week: number | null; month: number | null };
     };
     results: Paginator<ResultRow>;
     incidents: Array<{ id: string; status: string; started_at: string; resolved_at: string | null; duration: string }>;
+    maintenanceWindows: Array<{ id: string; title: string; starts_at: string; ends_at: string; is_active: boolean }>;
     canManage: boolean;
 }>();
 
@@ -51,6 +53,8 @@ const page = usePage<SharedData>();
 const slug = computed(() => page.props.currentWorkspace?.slug ?? '');
 const confirmDelete = ref(false);
 const deleting = ref(false);
+const maintenanceOpen = ref(false);
+const maintenanceForm = useForm({ title: '', starts_at: '', ends_at: '' });
 
 const sslDays = computed(() => daysUntil(props.monitor.ssl_expires_at));
 
@@ -70,6 +74,22 @@ function destroy(): void {
             deleting.value = false;
             confirmDelete.value = false;
         },
+    });
+}
+
+function scheduleMaintenance(): void {
+    maintenanceForm.post(`/workspaces/${slug.value}/monitors/${props.monitor.id}/maintenance`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            maintenanceForm.reset();
+            maintenanceOpen.value = false;
+        },
+    });
+}
+
+function removeMaintenance(id: string): void {
+    router.delete(`/workspaces/${slug.value}/monitors/${props.monitor.id}/maintenance/${id}`, {
+        preserveScroll: true,
     });
 }
 </script>
@@ -185,6 +205,10 @@ function destroy(): void {
                             <dd class="font-medium text-slate-900">{{ monitor.interval_minutes }} minutes</dd>
                         </div>
                         <div class="flex items-center justify-between gap-3">
+                            <dt class="text-slate-500">Checker</dt>
+                            <dd class="font-medium text-slate-900">{{ monitor.agent ?? 'PulseWatch cloud' }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
                             <dt class="text-slate-500">Timeout</dt>
                             <dd class="font-medium text-slate-900">{{ monitor.timeout_seconds }}s</dd>
                         </div>
@@ -227,6 +251,63 @@ function destroy(): void {
                     </div>
 
                     <p v-else class="mt-3 text-[12.5px] text-slate-500">Recorded on the next HTTPS check.</p>
+                </section>
+
+                <section v-if="canManage" class="pw-card">
+                    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                        <div>
+                            <h2 class="text-[14px] font-semibold text-slate-900">Maintenance</h2>
+                            <p class="mt-0.5 text-[12px] text-slate-500">Alerts paused during the window.</p>
+                        </div>
+                        <button type="button" class="pw-btn-ghost !px-2 !py-1 text-[12px]" @click="maintenanceOpen = !maintenanceOpen">
+                            {{ maintenanceOpen ? 'Close' : 'Schedule' }}
+                        </button>
+                    </div>
+
+                    <div v-if="maintenanceOpen" class="border-b border-slate-100 p-4">
+                        <form class="space-y-3" @submit.prevent="scheduleMaintenance">
+                            <div>
+                                <label class="pw-label" for="maintenance-title">Title</label>
+                                <input id="maintenance-title" v-model="maintenanceForm.title" type="text" required class="pw-input" placeholder="Database upgrade" />
+                                <p v-if="maintenanceForm.errors.title" class="pw-error">{{ maintenanceForm.errors.title }}</p>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="pw-label" for="maintenance-start">Starts</label>
+                                    <input id="maintenance-start" v-model="maintenanceForm.starts_at" type="datetime-local" required class="pw-input" />
+                                    <p v-if="maintenanceForm.errors.starts_at" class="pw-error">{{ maintenanceForm.errors.starts_at }}</p>
+                                </div>
+                                <div>
+                                    <label class="pw-label" for="maintenance-end">Ends</label>
+                                    <input id="maintenance-end" v-model="maintenanceForm.ends_at" type="datetime-local" required class="pw-input" />
+                                    <p v-if="maintenanceForm.errors.ends_at" class="pw-error">{{ maintenanceForm.errors.ends_at }}</p>
+                                </div>
+                            </div>
+                            <button type="submit" class="pw-btn-secondary w-full" :disabled="maintenanceForm.processing">
+                                {{ maintenanceForm.processing ? 'Saving…' : 'Schedule window' }}
+                            </button>
+                        </form>
+                    </div>
+
+                    <ul v-if="maintenanceWindows.length" class="divide-y divide-slate-100">
+                        <li v-for="window in maintenanceWindows" :key="window.id" class="px-5 py-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="truncate text-[12.5px] font-medium text-slate-900">{{ window.title }}</p>
+                                    <p class="mt-0.5 text-[11.5px] text-slate-500">
+                                        {{ formatDateTime(window.starts_at) }} to {{ formatDateTime(window.ends_at) }}
+                                    </p>
+                                </div>
+                                <div class="flex shrink-0 items-center gap-2">
+                                    <span v-if="window.is_active" class="text-[10.5px] font-medium text-sky-700">Active</span>
+                                    <button type="button" class="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="Remove maintenance window" @click="removeMaintenance(window.id)">
+                                        <AppIcon name="x" class="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                    <p v-else-if="!maintenanceOpen" class="px-5 py-5 text-center text-[12px] text-slate-500">No maintenance scheduled.</p>
                 </section>
 
                 <section class="pw-card">

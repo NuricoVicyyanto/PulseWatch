@@ -26,6 +26,7 @@ const props = defineProps<{
     }>;
     activeIncidents: Array<{ id: string; monitor_name: string | null; status: string; started_at: string; duration: string }>;
     series: SeriesPoint[];
+    onboarding: { has_monitors: boolean; has_alerts: boolean; has_status_page: boolean };
     workspace: { name: string; slug: string };
 }>();
 
@@ -67,6 +68,35 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                 Analytics
             </Link>
         </div>
+
+        <section v-if="!onboarding.has_monitors" class="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+            <h2 class="text-[14px] font-semibold text-slate-900">Set up your workspace</h2>
+            <p class="mt-1 text-[12.5px] text-slate-500">Three steps to start monitoring.</p>
+
+            <ol class="mt-4 grid gap-3 sm:grid-cols-3">
+                <li class="rounded-lg border border-slate-200 p-3.5">
+                    <p class="text-[12px] font-medium text-slate-900">1. Add a monitor</p>
+                    <p class="mt-1 text-[11.5px] text-slate-500">A website or API to check.</p>
+                    <Link :href="`/workspaces/${slug}/monitors/create`" class="mt-3 inline-flex text-[12px] font-medium text-brand-700 hover:text-brand-800">
+                        Create monitor
+                    </Link>
+                </li>
+                <li class="rounded-lg border border-slate-200 p-3.5">
+                    <p class="text-[12px] font-medium text-slate-900">2. Set alerts</p>
+                    <p class="mt-1 text-[11.5px] text-slate-500">Email, Telegram or webhook.</p>
+                    <Link :href="`/workspaces/${slug}/notifications`" class="mt-3 inline-flex text-[12px] font-medium text-brand-700 hover:text-brand-800">
+                        Open notifications
+                    </Link>
+                </li>
+                <li class="rounded-lg border border-slate-200 p-3.5">
+                    <p class="text-[12px] font-medium text-slate-900">3. Publish status</p>
+                    <p class="mt-1 text-[11.5px] text-slate-500">Share uptime with customers.</p>
+                    <Link :href="`/workspaces/${slug}/status-pages/create`" class="mt-3 inline-flex text-[12px] font-medium text-brand-700 hover:text-brand-800">
+                        Create status page
+                    </Link>
+                </li>
+            </ol>
+        </section>
 
         <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard label="Total monitors" :value="stats.monitors" icon="monitor" tone="neutral" :hint="`${stats.paused} paused`" />

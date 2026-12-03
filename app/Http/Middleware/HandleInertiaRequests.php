@@ -81,6 +81,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
+                'agent_token' => fn () => $request->session()->get('agent_token'),
             ],
         ];
     }

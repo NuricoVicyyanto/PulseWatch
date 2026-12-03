@@ -120,6 +120,9 @@ php artisan queue:work --queue=monitoring,notifications,default --tries=3 --time
 
 # 4. Scheduler (dispatches due monitors, SSL scan, retention)
 php artisan schedule:work
+
+# Optional, inside a private network (token from Agents page)
+php artisan agent:run --server=http://localhost:8000 --token=pw_agent_...
 ```
 
 Without `npm run dev`, run `npm run build` once so the Blade template can resolve Vite assets.

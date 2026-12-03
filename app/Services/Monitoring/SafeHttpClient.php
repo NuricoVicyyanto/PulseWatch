@@ -25,11 +25,16 @@ class SafeHttpClient implements MonitoringClient
 
     public function check(Monitor $monitor): CheckOutcome
     {
+        return $this->checkRequest(CheckRequest::fromMonitor($monitor));
+    }
+
+    public function checkRequest(CheckRequest $request): CheckOutcome
+    {
         $startedAt = hrtime(true);
-        $currentUrl = $monitor->url;
-        $method = strtoupper($monitor->method);
-        $body = $monitor->body;
-        $headers = $this->sanitizeHeaders($monitor->headers ?? []);
+        $currentUrl = $request->url;
+        $method = strtoupper($request->method);
+        $body = $request->body;
+        $headers = $this->sanitizeHeaders($request->headers);
         $originalHost = parse_url($currentUrl, PHP_URL_HOST);
         $redirects = 0;
         $ssl = null;
@@ -42,7 +47,7 @@ class SafeHttpClient implements MonitoringClient
                     $headers = $this->stripSensitiveHeaders($headers);
                 }
 
-                $response = $this->send($validated, $method, $headers, $body, $monitor->timeout_seconds);
+                $response = $this->send($validated, $method, $headers, $body, $request->timeoutSeconds);
 
                 if ($response->redirect() && $response->header('Location') !== '') {
                     if ($redirects >= self::MAX_REDIRECTS) {
@@ -67,7 +72,7 @@ class SafeHttpClient implements MonitoringClient
                 }
 
                 $responseTime = $this->elapsed($startedAt);
-                $statusMatches = $response->status() === (int) $monitor->expected_status;
+                $statusMatches = $response->status() === $request->expectedStatus;
 
                 if (! $statusMatches) {
                     return new CheckOutcome(
@@ -75,12 +80,12 @@ class SafeHttpClient implements MonitoringClient
                         $response->status(),
                         $responseTime,
                         'unexpected_status',
-                        "Expected HTTP {$monitor->expected_status}, received {$response->status()}.",
+                        "Expected HTTP {$request->expectedStatus}, received {$response->status()}.",
                         $ssl,
                     );
                 }
 
-                if (filled($monitor->expected_content) && ! $this->contains($responseBody, (string) $monitor->expected_content)) {
+                if (filled($request->expectedContent) && ! $this->contains($responseBody, (string) $request->expectedContent)) {
                     return new CheckOutcome(
                         false,
                         $response->status(),

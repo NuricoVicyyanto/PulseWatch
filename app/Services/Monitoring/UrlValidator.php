@@ -14,6 +14,18 @@ class UrlValidator
     }
 
     /**
+     * Validator used by agents inside a private network. Private and loopback
+     * ranges are allowed; cloud metadata and reserved ranges stay blocked.
+     */
+    public static function forAgent(): self
+    {
+        $config = config('pulsewatch.ssrf');
+        $config['blocked_cidrs'] = $config['agent_blocked_cidrs'] ?? $config['blocked_cidrs'];
+
+        return new self($config);
+    }
+
+    /**
      * @throws UnsafeUrlException
      */
     public function validate(string $url): ValidatedUrl

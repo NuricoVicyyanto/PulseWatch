@@ -10,11 +10,12 @@ PulseWatch is a **modular monolith**: domains are separated by namespace and res
 | User management | Profile, password, account settings | `SettingsController` |
 | Workspace management | Workspaces, switching, invitations, membership | `app/Services/Workspaces`, `WorkspaceController` |
 | RBAC | Owner/Admin/Member/Viewer, policies, gates | `app/Enums/WorkspaceRole.php`, `app/Policies` |
-| Monitor management | CRUD, validation, pause/resume, plan limits | `app/Http/Controllers/Workspaces/MonitorController.php` |
+| Monitor management | CRUD, validation, pause/resume, plan limits, agent assignment | `app/Http/Controllers/Workspaces/MonitorController.php` |
 | Monitoring engine | Scheduling, safe HTTP checks, retries, SSL | `app/Jobs`, `app/Services/Monitoring`, console commands |
 | Monitoring results | Persistence, history, retention | `MonitorResult`, prune command |
-| Incident management | Thresholds, lifecycle, timeline, duplicates | `IncidentManager`, `Incident`, `IncidentEvent` |
-| Notification management | Email/Telegram, preferences, delivery logs | `NotificationService`, jobs, notifications |
+| Incident management | Thresholds, lifecycle, timeline, duplicates, maintenance suppression | `IncidentManager`, `MaintenanceWindow` |
+| Agents | Private-network checks, token auth, job polling | `Agent`, `AgentApiController`, `agent:run` |
+| Notification management | Email/Telegram/webhook, preferences, delivery logs | `NotificationService`, jobs, notifications |
 | Analytics | Uptime, latency and incident aggregates | `AnalyticsService` |
 | Public status pages | Sanitized public presentation, announcements | `PublicStatusPageController`, `StatusPages/*` |
 | Subscription and billing | Free-plan limits; billing UI disabled | `app/Services/Billing` |
@@ -136,6 +137,8 @@ UUID primary keys throughout (Laravel `HasUuids`).
 | `status_pages` | slug unique, visibility |
 | `status_page_monitors` | ordered pivot |
 | `status_page_announcements` | maintenance/info messages, active window |
+| `maintenance_windows` | per-monitor alert suppression windows |
+| `agents` | hashed tokens, heartbeat, workspace scope |
 | `usage_records` | metric snapshots |
 | `audit_logs` | append-only action trail |
 
@@ -162,7 +165,7 @@ Domain event → NotificationService
   → retry 3× → sent/failed + error
 ```
 
-Credentials are encrypted with Laravel's `encrypted:array` cast and hidden from serialization.
+Credentials are encrypted with Laravel's `encrypted:array` cast and hidden from serialization. Webhook payloads can be signed with HMAC SHA256. Agents use hashed tokens and a workspace-scoped polling API.
 
 ## Public status pages
 

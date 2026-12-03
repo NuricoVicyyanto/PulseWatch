@@ -19,6 +19,7 @@ class DispatchDueMonitors extends Command
 
         Monitor::query()
             ->where('is_enabled', true)
+            ->whereNull('agent_id')
             ->where(function ($query): void {
                 $query->whereNull('next_check_at')
                     ->orWhere('next_check_at', '<=', now());
@@ -37,6 +38,7 @@ class DispatchDueMonitors extends Command
                         $claimed = Monitor::query()
                             ->whereKey($monitor->id)
                             ->where('is_enabled', true)
+                            ->whereNull('agent_id')
                             ->where(function ($query): void {
                                 $query->whereNull('next_check_at')
                                     ->orWhere('next_check_at', '<=', now());

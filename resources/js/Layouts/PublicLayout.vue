@@ -14,7 +14,32 @@ defineProps<{
 }>();
 
 function statusLabel(value: string): string {
-    return value === 'operational' ? 'All systems operational' : value === 'degraded' ? 'Degraded performance' : 'Service disruption';
+    if (value === 'operational') {
+        return 'All systems operational';
+    }
+
+    if (value === 'degraded') {
+        return 'Degraded performance';
+    }
+
+    if (value === 'maintenance') {
+        return 'Scheduled maintenance';
+    }
+
+    return 'Service disruption';
+}
+
+function monitorLabel(value: string): string {
+    const labels: Record<string, string> = {
+        operational: 'Operational',
+        degraded: 'Degraded',
+        paused: 'Paused',
+        maintenance: 'Maintenance',
+        down: 'Down',
+        recovering: 'Recovering',
+    };
+
+    return labels[value] ?? 'Down';
 }
 </script>
 
@@ -32,7 +57,7 @@ function statusLabel(value: string): string {
         <main class="mx-auto max-w-4xl px-4 py-10 sm:px-6">
             <div class="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
                 <div class="flex items-center gap-2">
-                    <span class="h-2 w-2 rounded-full" :class="status === 'operational' ? 'bg-emerald-500' : status === 'degraded' ? 'bg-amber-500' : 'bg-red-500'" />
+                    <span class="h-2 w-2 rounded-full" :class="status === 'operational' ? 'bg-emerald-500' : status === 'degraded' ? 'bg-amber-500' : status === 'maintenance' ? 'bg-sky-500' : 'bg-red-500'" />
                     <p class="text-[12px] font-medium text-slate-500">Current status</p>
                 </div>
                 <h1 class="mt-2 text-[22px] font-semibold tracking-tight text-slate-900">{{ statusLabel(status) }}</h1>
@@ -64,11 +89,11 @@ function statusLabel(value: string): string {
                 <ul v-if="monitors.length" class="divide-y divide-slate-100">
                     <li v-for="monitor in monitors" :key="monitor.id" class="flex items-center justify-between gap-4 px-5 py-4">
                         <div class="flex min-w-0 items-center gap-3">
-                            <span class="h-2 w-2 shrink-0 rounded-full" :class="monitor.status === 'operational' ? 'bg-emerald-500' : monitor.status === 'degraded' ? 'bg-amber-500' : monitor.status === 'paused' ? 'bg-slate-400' : 'bg-red-500'" />
+                            <span class="h-2 w-2 shrink-0 rounded-full" :class="monitor.status === 'operational' ? 'bg-emerald-500' : monitor.status === 'degraded' ? 'bg-amber-500' : monitor.status === 'maintenance' ? 'bg-sky-500' : monitor.status === 'paused' ? 'bg-slate-400' : 'bg-red-500'" />
                             <div class="min-w-0">
                                 <p class="truncate text-[13.5px] font-medium text-slate-900">{{ monitor.name }}</p>
                                 <p class="text-[11.5px] text-slate-500">
-                                    {{ monitor.status === 'operational' ? 'Operational' : monitor.status === 'degraded' ? 'Degraded' : monitor.status === 'paused' ? 'Paused' : 'Down' }}
+                                    {{ monitorLabel(monitor.status) }}
                                 </p>
                             </div>
                         </div>

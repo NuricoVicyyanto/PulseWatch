@@ -13,7 +13,10 @@ use App\Models\NotificationLog;
 use App\Models\NotificationPreference;
 use App\Models\Workspace;
 use App\Services\Audit\AuditLogger;
+use App\Services\Monitoring\UnsafeUrlException;
+use App\Services\Monitoring\UrlValidator;
 use App\Services\Notifications\TelegramSender;
+use App\Services\Notifications\WebhookSender;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -121,19 +124,36 @@ class NotificationController extends Controller
     {
         $this->authorize('manageNotifications', $workspace);
 
-        $channel = $workspace->notificationChannels()->create([
-            'type' => NotificationChannelType::Telegram,
-            'name' => $request->string('name')->value(),
-            'config' => [
+        $type = NotificationChannelType::from($request->string('type')->value());
+
+        if ($type === NotificationChannelType::Webhook) {
+            try {
+                app(UrlValidator::class)->validate($request->string('webhook_url')->value());
+            } catch (UnsafeUrlException $exception) {
+                throw ValidationException::withMessages(['webhook_url' => $exception->getMessage()]);
+            }
+        }
+
+        $config = $type === NotificationChannelType::Telegram
+            ? [
                 'bot_token' => $request->string('bot_token')->value(),
                 'chat_id' => $request->string('chat_id')->value(),
-            ],
+            ]
+            : [
+                'url' => $request->string('webhook_url')->value(),
+                'secret' => $request->string('webhook_secret')->value(),
+            ];
+
+        $channel = $workspace->notificationChannels()->create([
+            'type' => $type,
+            'name' => $request->string('name')->value(),
+            'config' => $config,
             'is_enabled' => true,
         ]);
 
-        $audit->log('notifications.channel_created', $workspace, $channel, ['type' => 'telegram', 'name' => $channel->name]);
+        $audit->log('notifications.channel_created', $workspace, $channel, ['type' => $type->value, 'name' => $channel->name]);
 
-        return back()->with('success', 'Telegram channel added.');
+        return back()->with('success', 'Notification channel added.');
     }
 
     public function toggle(Workspace $workspace, NotificationChannel $channel): RedirectResponse
@@ -157,27 +177,36 @@ class NotificationController extends Controller
         return back()->with('success', 'Channel removed.');
     }
 
-    public function test(Workspace $workspace, NotificationChannel $channel, TelegramSender $sender): RedirectResponse
+    public function test(Workspace $workspace, NotificationChannel $channel, TelegramSender $telegram, WebhookSender $webhook): RedirectResponse
     {
         $this->authorize('manageNotifications', $workspace);
         abort_unless($channel->workspace_id === $workspace->id, 404);
 
-        if ($channel->type !== NotificationChannelType::Telegram) {
-            throw ValidationException::withMessages(['channel' => 'This channel cannot be tested.']);
-        }
-
         try {
-            $sender->send(
-                $channel,
-                'PulseWatch test alert',
-                'This is a test notification from your PulseWatch workspace.',
-                ['Workspace' => $workspace->name],
-                route('dashboard', ['workspace' => $workspace->slug]),
-            );
+            if ($channel->type === NotificationChannelType::Telegram) {
+                $telegram->send(
+                    $channel,
+                    'PulseWatch test alert',
+                    'This is a test notification from your PulseWatch workspace.',
+                    ['Workspace' => $workspace->name],
+                    route('dashboard', ['workspace' => $workspace->slug]),
+                );
+            } elseif ($channel->type === NotificationChannelType::Webhook) {
+                $webhook->send(
+                    $channel,
+                    'test',
+                    'PulseWatch test alert',
+                    'This is a test notification from your PulseWatch workspace.',
+                    ['Workspace' => $workspace->name],
+                    route('dashboard', ['workspace' => $workspace->slug]),
+                );
+            } else {
+                throw ValidationException::withMessages(['channel' => 'This channel cannot be tested.']);
+            }
 
             $channel->update(['verified_at' => now()]);
         } catch (Throwable) {
-            return back()->with('error', 'The test message could not be delivered. Check the bot token and chat ID.');
+            return back()->with('error', 'The test message could not be delivered. Check the channel configuration.');
         }
 
         return back()->with('success', 'Test notification sent.');

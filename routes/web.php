@@ -12,11 +12,13 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\PublicStatusPageController;
 use App\Http\Controllers\WorkspaceController;
+use App\Http\Controllers\Workspaces\AgentController;
 use App\Http\Controllers\Workspaces\AnalyticsController;
 use App\Http\Controllers\Workspaces\AuditLogController;
 use App\Http\Controllers\Workspaces\IncidentController;
 use App\Http\Controllers\Workspaces\IntegrationController;
 use App\Http\Controllers\Workspaces\InvitationAcceptController;
+use App\Http\Controllers\Workspaces\MaintenanceWindowController;
 use App\Http\Controllers\Workspaces\MonitorController;
 use App\Http\Controllers\Workspaces\NotificationController;
 use App\Http\Controllers\Workspaces\SettingsController;
@@ -93,6 +95,8 @@ Route::middleware(['auth', 'verified', 'workspace'])
         Route::patch('monitors/{monitor}/pause', [MonitorController::class, 'pause'])->name('monitors.pause');
         Route::patch('monitors/{monitor}/resume', [MonitorController::class, 'resume'])->name('monitors.resume');
         Route::post('monitors/{monitor}/run', [MonitorController::class, 'run'])->name('monitors.run');
+        Route::post('monitors/{monitor}/maintenance', [MaintenanceWindowController::class, 'store'])->name('monitors.maintenance.store');
+        Route::delete('monitors/{monitor}/maintenance/{maintenanceWindow}', [MaintenanceWindowController::class, 'destroy'])->name('monitors.maintenance.destroy');
 
         Route::get('incidents', [IncidentController::class, 'index'])->name('incidents.index');
         Route::get('incidents/{incident}', [IncidentController::class, 'show'])->name('incidents.show');
@@ -115,6 +119,11 @@ Route::middleware(['auth', 'verified', 'workspace'])
         Route::delete('team/members/{member}', [TeamController::class, 'destroy'])->name('team.members.destroy');
         Route::post('team/members/{member}/transfer', [TeamController::class, 'transfer'])->name('team.members.transfer');
         Route::delete('team/invitations/{invitation}', [TeamController::class, 'revoke'])->name('team.invitations.revoke');
+
+        Route::get('agents', [AgentController::class, 'index'])->name('agents.index');
+        Route::post('agents', [AgentController::class, 'store'])->name('agents.store');
+        Route::post('agents/{agent}/rotate', [AgentController::class, 'rotate'])->name('agents.rotate');
+        Route::delete('agents/{agent}', [AgentController::class, 'destroy'])->name('agents.destroy');
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::patch('notifications/settings', [NotificationController::class, 'updateSettings'])->name('notifications.settings');

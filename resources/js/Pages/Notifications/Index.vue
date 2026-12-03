@@ -4,6 +4,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import AppIcon from '@/Components/AppIcon.vue';
 import ConfirmDialog from '@/Components/ConfirmDialog.vue';
+import Modal from '@/Components/Modal.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import type { SharedData } from '@/types';
 import { formatDateTime } from '@/lib/format';
@@ -57,6 +58,8 @@ const channelForm = useForm({
     type: 'telegram',
     bot_token: '',
     chat_id: '',
+    webhook_url: '',
+    webhook_secret: '',
 });
 
 function saveWorkspace(): void {
@@ -71,7 +74,7 @@ function addChannel(): void {
     channelForm.post(`/workspaces/${slug.value}/notifications/channels`, {
         preserveScroll: true,
         onSuccess: () => {
-            channelForm.reset('bot_token', 'chat_id');
+            channelForm.reset('bot_token', 'chat_id', 'webhook_url', 'webhook_secret');
             channelOpen.value = false;
         },
     });
@@ -164,12 +167,10 @@ function remove(): void {
                         <div v-for="channel in channels" :key="channel.id" class="rounded-lg border border-slate-200 p-3.5">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-                                        <AppIcon name="send" class="h-4 w-4" />
-                                    </span>
+                                    <AppIcon :name="channel.type === 'telegram' ? 'send' : 'plug'" class="h-4 w-4 text-slate-400" />
                                     <div>
                                         <p class="text-[12.5px] font-medium text-slate-900">{{ channel.name }}</p>
-                                        <p class="text-[11px] text-slate-500">{{ channel.is_enabled ? 'Enabled' : 'Disabled' }} · {{ channel.verified ? 'Verified' : 'Not verified' }}</p>
+                                        <p class="text-[11px] capitalize text-slate-500">{{ channel.type }} · {{ channel.is_enabled ? 'enabled' : 'disabled' }} · {{ channel.verified ? 'verified' : 'not verified' }}</p>
                                     </div>
                                 </div>
                                 <span class="h-2 w-2 rounded-full" :class="channel.is_enabled ? 'bg-emerald-500' : 'bg-slate-300'" />
@@ -185,7 +186,7 @@ function remove(): void {
 
                     <button v-if="canManage" type="button" class="pw-btn-secondary mt-3 w-full" @click="channelOpen = true">
                         <AppIcon name="plus" class="h-4 w-4" />
-                        Add Telegram channel
+                        Add channel
                     </button>
                 </div>
             </section>
@@ -249,23 +250,50 @@ function remove(): void {
             </section>
         </div>
 
-        <Modal v-model:open="channelOpen" title="Add Telegram channel" description="Bot token is encrypted and hidden." width="sm">
+        <Modal v-model:open="channelOpen" title="Add notification channel" description="Credentials are encrypted." width="sm">
             <form class="space-y-4" @submit.prevent="addChannel">
                 <div>
                     <label class="pw-label" for="channel-name">Channel name</label>
                     <input id="channel-name" v-model="channelForm.name" type="text" required class="pw-input" :class="{ 'pw-input-error': channelForm.errors.name }" />
                     <p v-if="channelForm.errors.name" class="pw-error">{{ channelForm.errors.name }}</p>
                 </div>
+
                 <div>
-                    <label class="pw-label" for="bot-token">Bot token</label>
-                    <input id="bot-token" v-model="channelForm.bot_token" type="password" required autocomplete="off" class="pw-input font-mono text-[12px]" placeholder="123456:ABC…" />
-                    <p v-if="channelForm.errors.bot_token" class="pw-error">{{ channelForm.errors.bot_token }}</p>
+                    <label class="pw-label" for="channel-type">Type</label>
+                    <select id="channel-type" v-model="channelForm.type" class="pw-select">
+                        <option value="telegram">Telegram</option>
+                        <option value="webhook">Webhook (Slack, Discord, HTTP)</option>
+                    </select>
+                    <p v-if="channelForm.errors.type" class="pw-error">{{ channelForm.errors.type }}</p>
                 </div>
-                <div>
-                    <label class="pw-label" for="chat-id">Chat ID</label>
-                    <input id="chat-id" v-model="channelForm.chat_id" type="text" required class="pw-input font-mono text-[12px]" placeholder="-1001234567890" />
-                    <p v-if="channelForm.errors.chat_id" class="pw-error">{{ channelForm.errors.chat_id }}</p>
-                </div>
+
+                <template v-if="channelForm.type === 'telegram'">
+                    <div>
+                        <label class="pw-label" for="bot-token">Bot token</label>
+                        <input id="bot-token" v-model="channelForm.bot_token" type="password" autocomplete="off" class="pw-input font-mono text-[12px]" placeholder="123456:ABC…" />
+                        <p v-if="channelForm.errors.bot_token" class="pw-error">{{ channelForm.errors.bot_token }}</p>
+                    </div>
+                    <div>
+                        <label class="pw-label" for="chat-id">Chat ID</label>
+                        <input id="chat-id" v-model="channelForm.chat_id" type="text" class="pw-input font-mono text-[12px]" placeholder="-1001234567890" />
+                        <p v-if="channelForm.errors.chat_id" class="pw-error">{{ channelForm.errors.chat_id }}</p>
+                    </div>
+                </template>
+
+                <template v-else>
+                    <div>
+                        <label class="pw-label" for="webhook-url">Webhook URL</label>
+                        <input id="webhook-url" v-model="channelForm.webhook_url" type="url" class="pw-input font-mono text-[12px]" placeholder="https://hooks.slack.com/services/…" />
+                        <p v-if="channelForm.errors.webhook_url" class="pw-error">{{ channelForm.errors.webhook_url }}</p>
+                    </div>
+                    <div>
+                        <label class="pw-label" for="webhook-secret">Signing secret <span class="font-normal text-slate-400">optional</span></label>
+                        <input id="webhook-secret" v-model="channelForm.webhook_secret" type="password" autocomplete="off" class="pw-input font-mono text-[12px]" />
+                        <p class="mt-1.5 text-[11.5px] text-slate-500">Adds an HMAC SHA256 signature header.</p>
+                        <p v-if="channelForm.errors.webhook_secret" class="pw-error">{{ channelForm.errors.webhook_secret }}</p>
+                    </div>
+                </template>
+
                 <button type="submit" class="pw-btn-primary w-full" :disabled="channelForm.processing">
                     {{ channelForm.processing ? 'Adding…' : 'Add channel' }}
                 </button>
@@ -275,7 +303,7 @@ function remove(): void {
         <ConfirmDialog
             :open="removeTarget !== null"
             title="Remove channel"
-            :message="`Remove ${removeTarget?.name}? Alerts stop for this chat.`"
+            :message="`Remove ${removeTarget?.name}? Alerts stop for this channel.`"
             confirm-label="Remove channel"
             :processing="removing"
             @update:open="removeTarget = null"

@@ -10,6 +10,7 @@ import type { SharedData } from '@/types';
 const props = defineProps<{
     monitor: MonitorFormData;
     minInterval: number;
+    agents: Array<{ id: string; name: string; is_online: boolean }>;
 }>();
 
 const page = usePage<SharedData>();
@@ -35,6 +36,7 @@ const slug = computed(() => page.props.currentWorkspace?.slug ?? '');
                 :min-interval="minInterval"
                 :submit-url="`/workspaces/${slug}/monitors/${monitor.id}`"
                 :cancel-url="`/workspaces/${slug}/monitors/${monitor.id}`"
+                :agents="agents"
                 method="put"
             />
         </div>

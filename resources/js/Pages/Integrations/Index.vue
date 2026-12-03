@@ -24,7 +24,7 @@ const slug = computed(() => page.props.currentWorkspace?.slug ?? '');
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <article v-for="integration in integrations" :key="integration.key" class="pw-card flex flex-col p-5">
                 <div class="flex items-start justify-between gap-3">
-                    <AppIcon :name="integration.key === 'email' ? 'mail' : integration.key === 'telegram' ? 'send' : 'globe'" class="h-5 w-5 text-slate-400" />
+                    <AppIcon :name="integration.key === 'email' ? 'mail' : integration.key === 'telegram' ? 'send' : integration.key === 'webhook' ? 'plug' : 'globe'" class="h-5 w-5 text-slate-400" />
                     <span class="text-[11px] font-medium" :class="integration.status === 'connected' ? 'text-emerald-700' : 'text-slate-400'">
                         {{ integration.status === 'connected' ? 'Connected' : 'Not connected' }}
                     </span>

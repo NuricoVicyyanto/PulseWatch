@@ -38,6 +38,7 @@ const section = computed(() => {
         'status-pages': 'Status pages',
         analytics: 'Analytics',
         team: 'Team members',
+        agents: 'Agents',
         notifications: 'Notifications',
         integrations: 'Integrations',
         settings: 'Settings',

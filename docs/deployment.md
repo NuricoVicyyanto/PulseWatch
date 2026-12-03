@@ -108,6 +108,10 @@ Linux cron:
 
 For a single machine, run one scheduler. The commands use `onOneServer()` and will use Redis atomic locks.
 
+## Agents
+
+Agents run inside customer networks and poll the central API. Run `php artisan agent:run --server=https://pulsewatch.example.com --token=...` under systemd or Task Scheduler. Tokens are hashed at rest and shown once; rotate them from the workspace Agents page. Agent checks allow private addresses but still block cloud metadata endpoints. Use HTTPS for the agent API.
+
 ## Health and observability
 
 - `/health` returns 200 when PostgreSQL and Redis respond, 503 otherwise. Point your uptime checker at it.

@@ -90,6 +90,10 @@ class PublicStatusPageController extends Controller
             return 'degraded';
         }
 
+        if ($statuses !== [] && count(array_unique($statuses)) === 1 && $statuses[0] === MonitorStatus::Maintenance->value) {
+            return 'maintenance';
+        }
+
         if ($statuses === []) {
             return 'operational';
         }

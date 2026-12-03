@@ -29,7 +29,7 @@ interface MonitorRow {
 const props = defineProps<{
     monitors: Paginator<MonitorRow>;
     filters: { search: string; status: string };
-    counts: { total: number; operational: number; down: number; paused: number };
+    counts: { total: number; operational: number; down: number; paused: number; maintenance: number };
     canManage: boolean;
 }>();
 
@@ -64,6 +64,7 @@ const statusTabs = computed(() => [
     { key: 'all', label: 'All', count: props.counts.total },
     { key: 'operational', label: 'Operational', count: props.counts.operational },
     { key: 'down', label: 'Down', count: props.counts.down },
+    { key: 'maintenance', label: 'Maintenance', count: props.counts.maintenance },
     { key: 'paused', label: 'Paused', count: props.counts.paused },
 ]);
 </script>

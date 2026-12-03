@@ -3,6 +3,7 @@
 namespace App\Services\Monitoring;
 
 use App\Enums\MonitorStatus;
+use App\Models\MaintenanceWindow;
 use App\Models\Monitor;
 use App\Models\MonitorResult;
 use App\Services\Notifications\NotificationService;
@@ -18,7 +19,9 @@ class MonitorCheckService
 
     public function record(Monitor $monitor, CheckOutcome $outcome): MonitorResult
     {
-        [$result, $notifications] = DB::transaction(function () use ($monitor, $outcome): array {
+        $finalStatus = null;
+
+        [$result, $notifications] = DB::transaction(function () use ($monitor, $outcome, &$finalStatus): array {
             $locked = Monitor::query()->whereKey($monitor->id)->lockForUpdate()->firstOrFail();
 
             $checkedAt = now();
@@ -37,8 +40,16 @@ class MonitorCheckService
             ]);
 
             $notifications = [];
+            $inMaintenance = MaintenanceWindow::query()
+                ->where('monitor_id', $locked->id)
+                ->active()
+                ->exists();
 
-            if ($outcome->successful) {
+            if ($inMaintenance) {
+                $locked->status = MonitorStatus::Maintenance;
+                $locked->consecutive_failures = 0;
+                $locked->consecutive_successes = 0;
+            } elseif ($outcome->successful) {
                 $locked->consecutive_successes++;
                 $locked->consecutive_failures = 0;
 
@@ -69,6 +80,7 @@ class MonitorCheckService
             }
 
             $locked->update($attributes);
+            $finalStatus = $locked->status->value;
 
             return [$result, $notifications];
         });
@@ -76,7 +88,8 @@ class MonitorCheckService
         Log::info('monitor.checked', [
             'monitor_id' => $monitor->id,
             'workspace_id' => $monitor->workspace_id,
-            'status' => $outcome->successful ? 'operational' : 'down',
+            'status' => $finalStatus,
+            'maintenance' => $finalStatus === MonitorStatus::Maintenance->value,
             'status_code' => $outcome->statusCode,
             'response_time_ms' => $outcome->responseTimeMs,
             'error_type' => $outcome->errorType,

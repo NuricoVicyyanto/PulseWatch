@@ -18,6 +18,7 @@ class Monitor extends Model
 
     protected $fillable = [
         'workspace_id',
+        'agent_id',
         'created_by',
         'name',
         'type',
@@ -100,6 +101,22 @@ class Monitor extends Model
     public function incidents(): HasMany
     {
         return $this->hasMany(Incident::class);
+    }
+
+    /**
+     * @return HasMany<MaintenanceWindow, $this>
+     */
+    public function maintenanceWindows(): HasMany
+    {
+        return $this->hasMany(MaintenanceWindow::class);
+    }
+
+    /**
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
     }
 
     public function isHttps(): bool
