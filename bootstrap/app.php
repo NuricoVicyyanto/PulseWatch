@@ -27,6 +27,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'agent.auth' => AuthenticateAgent::class,
         ]);
+
+        $proxies = env('TRUSTED_PROXIES');
+
+        if (filled($proxies)) {
+            $middleware->trustProxies(
+                at: $proxies === '*' ? '*' : array_map('trim', explode(',', (string) $proxies)),
+            );
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

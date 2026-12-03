@@ -133,7 +133,7 @@ schedule:work → monitors:dispatch (every minute)
 ## Testing and quality
 
 ```bash
-php artisan test          # 76 tests, feature + unit, PostgreSQL
+php artisan test          # 78 tests, feature + unit, PostgreSQL
 ./vendor/bin/pint --test  # PSR-12 / Laravel formatting
 npm run typecheck         # vue-tsc
 npm run build             # production assets

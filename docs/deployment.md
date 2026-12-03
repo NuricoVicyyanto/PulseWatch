@@ -21,6 +21,8 @@ Set at minimum:
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://pulsewatch.example.com
+APP_FORCE_HTTPS=true
+TRUSTED_PROXIES=127.0.0.1
 APP_KEY=base64:...
 
 DB_CONNECTION=pgsql
@@ -40,6 +42,8 @@ SESSION_DRIVER=redis
 QUEUE_CONNECTION=redis
 SESSION_SECURE_COOKIE=true
 SESSION_ENCRYPT=true
+
+PULSEWATCH_REQUIRE_EMAIL_VERIFICATION=true
 
 MAIL_MAILER=smtp
 MAIL_HOST=...
@@ -63,6 +67,12 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 php artisan optimize
+```
+
+Create the first administrator after registering the account:
+
+```bash
+php artisan users:promote admin@example.com
 ```
 
 Restart queue workers after every deploy (`php artisan queue:restart`).

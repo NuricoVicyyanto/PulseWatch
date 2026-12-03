@@ -8,6 +8,7 @@ use App\Services\Monitoring\MonitoringClient;
 use App\Services\Monitoring\SafeHttpClient;
 use App\Services\Monitoring\UrlValidator;
 use Illuminate\Auth\Middleware\RedirectIfAuthenticated;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,5 +26,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RedirectIfAuthenticated::redirectUsing(fn (): string => '/');
+
+        if (config('app.force_https')) {
+            URL::forceScheme('https');
+        }
     }
 }
