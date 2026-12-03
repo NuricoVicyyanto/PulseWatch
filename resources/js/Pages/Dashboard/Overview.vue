@@ -203,7 +203,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
                         <span class="text-[12px] font-medium text-slate-900">{{ averageResponse }}</span>
                     </div>
                     <div class="mt-4">
-                        <LineChart :data="responseSeries" color="#0ea5e9" suffix=" ms" :height="150" />
+                        <LineChart :data="responseSeries" color="#64748b" suffix=" ms" :height="150" />
                     </div>
                 </section>
 

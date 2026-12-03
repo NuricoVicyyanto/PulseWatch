@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#047857">
+        <meta name="theme-color" content="#1D4ED8">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
         <title inertia>{{ config('app.name', 'PulseWatch') }}</title>

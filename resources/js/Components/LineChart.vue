@@ -15,7 +15,7 @@ const props = withDefaults(
         max?: number | null;
         height?: number;
     }>(),
-    { color: '#059669', suffix: '', min: null, max: null, height: 220 },
+    { color: '#1d4ed8', suffix: '', min: null, max: null, height: 220 },
 );
 
 const width = 640;

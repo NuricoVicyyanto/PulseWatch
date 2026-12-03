@@ -63,7 +63,7 @@ const responseSeries = computed(() => props.series.map((point) => ({ date: point
             <section class="pw-card p-5">
                 <h2 class="text-[14px] font-semibold text-slate-900">Response time</h2>
                 <p class="mt-0.5 text-[12px] text-slate-500">Daily average.</p>
-                <div class="mt-4"><LineChart :data="responseSeries" color="#0ea5e9" suffix=" ms" /></div>
+                <div class="mt-4"><LineChart :data="responseSeries" color="#64748b" suffix=" ms" /></div>
             </section>
         </div>
 
