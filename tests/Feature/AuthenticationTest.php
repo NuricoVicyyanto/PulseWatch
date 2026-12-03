@@ -19,10 +19,12 @@ class AuthenticationTest extends TestCase
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect('/workspaces/create');
+        $user = User::query()->where('email', 'ada@example.com')->firstOrFail();
+
+        $response->assertRedirect("/workspaces/{$user->workspaces()->firstOrFail()->slug}");
         $this->assertAuthenticated();
-        $this->assertDatabaseHas('users', ['email' => 'ada@example.com']);
-        $this->assertNull(User::query()->where('email', 'ada@example.com')->first()->email_verified_at);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertSame('free', $user->workspaces()->firstOrFail()->subscription->plan_id);
     }
 
     public function test_a_user_can_login_and_logout(): void

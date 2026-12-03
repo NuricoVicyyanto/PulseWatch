@@ -174,6 +174,6 @@ Back up `.env` and `APP_KEY` to a secret manager. Monitor result binaries/assets
 - Redis locks (`monitors:dispatch`, `WithoutOverlapping`, SSL alerts) require a shared Redis when running multiple hosts.
 - Keep scheduler leadership on one node (`onOneServer`).
 
-## Payment provider
+## Billing
 
-`app/Services/Billing/PaymentGateway.php` is the seam for Stripe/Paddle. The shipped `ManualPaymentGateway` changes plans without charging and writes an audit entry. Implement a provider adapter and invoice creation before enabling paid plans publicly. No credentials or fake integrations are included.
+Billing is disabled for now. Every workspace uses the free plan (5 monitors, 5-minute interval). The `PaymentGateway` interface and billing tables remain for a later provider integration. Do not re-enable paid plans without implementing a provider and invoice flow.

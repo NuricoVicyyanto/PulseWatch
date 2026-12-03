@@ -70,9 +70,8 @@ All planned application phases are implemented. The remaining items are external
 - [x] SSL inspection, issuer/expiry display and alerts.
 - [x] Public status pages with sanitized presentation.
 - [x] Maintenance announcements.
-- [x] Plans, subscriptions, usage limits, upgrades/downgrades.
-- [x] Modular `PaymentGateway` interface (manual mode until a provider is chosen).
-- [x] Invoice history structure.
+- [x] Free-plan limits (5 monitors, 5-minute minimum interval).
+- [ ] Billing, paid plans and payment provider integration are disabled for now. Schema and `PaymentGateway` remain in place for later.
 - [x] Audit logs.
 - [x] System administration.
 

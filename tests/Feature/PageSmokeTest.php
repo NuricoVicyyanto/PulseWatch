@@ -66,7 +66,6 @@ class PageSmokeTest extends TestCase
             "/workspaces/{$workspace->slug}/team",
             "/workspaces/{$workspace->slug}/notifications",
             "/workspaces/{$workspace->slug}/integrations",
-            "/workspaces/{$workspace->slug}/subscription",
             "/workspaces/{$workspace->slug}/settings",
             "/workspaces/{$workspace->slug}/audit-logs",
             '/admin',

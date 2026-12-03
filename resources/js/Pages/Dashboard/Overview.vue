@@ -113,7 +113,7 @@ const averageResponse = computed(() => formatMs(props.stats.avg_response_ms));
 
                 <div v-else class="px-5 py-8 text-center">
                     <p class="text-[12.5px] font-medium text-slate-900">No active incidents</p>
-                    <p class="mt-1 text-[11.5px] text-slate-500">All monitors healthy.</p>
+                    <p class="mt-1 text-[11.5px] text-slate-500">{{ stats.monitors === 0 ? 'Add a monitor to start checking.' : 'All monitors healthy.' }}</p>
                 </div>
             </section>
         </div>

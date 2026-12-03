@@ -45,7 +45,6 @@ const managementNav = computed<NavItem[]>(() => {
         { label: 'Team members', icon: 'users', path: `${base}/team` },
         { label: 'Notifications', icon: 'bell', path: `${base}/notifications` },
         { label: 'Integrations', icon: 'plug', path: `${base}/integrations` },
-        { label: 'Subscription', icon: 'credit-card', path: `${base}/subscription` },
         { label: 'Settings', icon: 'settings', path: `${base}/settings` },
     ];
 });
@@ -204,12 +203,6 @@ const usagePercent = computed(() => {
                 <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
                     <div class="h-full rounded-full bg-brand-500 transition-all" :style="{ width: `${usagePercent}%` }" />
                 </div>
-                <Link
-                    :href="`/workspaces/${workspace.slug}/subscription`"
-                    class="mt-3 block w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-center text-[12px] font-medium text-slate-700 hover:bg-slate-50"
-                >
-                    Manage plan
-                </Link>
             </div>
         </div>
     </aside>

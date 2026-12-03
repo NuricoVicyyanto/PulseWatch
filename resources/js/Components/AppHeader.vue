@@ -40,7 +40,6 @@ const section = computed(() => {
         team: 'Team members',
         notifications: 'Notifications',
         integrations: 'Integrations',
-        subscription: 'Subscription',
         settings: 'Settings',
         'audit-logs': 'Audit logs',
     };

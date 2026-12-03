@@ -33,7 +33,7 @@ function submit(): void {
                 <p v-if="form.errors.email" class="pw-error">{{ form.errors.email }}</p>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-4">
                 <div>
                     <label for="password" class="pw-label">Password</label>
                     <input id="password" v-model="form.password" type="password" autocomplete="new-password" required class="pw-input" :class="{ 'pw-input-error': form.errors.password }" placeholder="8+ characters" />
@@ -51,7 +51,7 @@ function submit(): void {
             </button>
 
             <p class="text-center text-[11.5px] leading-relaxed text-slate-500">
-                By creating an account you agree to responsible monitoring of infrastructure you are authorized to test.
+                Monitor only infrastructure you are authorized to test.
             </p>
         </form>
 

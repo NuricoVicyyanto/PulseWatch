@@ -21,7 +21,6 @@ use App\Http\Controllers\Workspaces\MonitorController;
 use App\Http\Controllers\Workspaces\NotificationController;
 use App\Http\Controllers\Workspaces\SettingsController;
 use App\Http\Controllers\Workspaces\StatusPageController;
-use App\Http\Controllers\Workspaces\SubscriptionController;
 use App\Http\Controllers\Workspaces\TeamController;
 use Illuminate\Support\Facades\Route;
 
@@ -126,9 +125,6 @@ Route::middleware(['auth', 'verified', 'workspace'])
         Route::delete('notifications/channels/{channel}', [NotificationController::class, 'destroy'])->name('notifications.channels.destroy');
 
         Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
-
-        Route::get('subscription', [SubscriptionController::class, 'index'])->name('subscription.index');
-        Route::patch('subscription/plan', [SubscriptionController::class, 'changePlan'])->name('subscription.plan');
 
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.index');
         Route::patch('settings/workspace', [SettingsController::class, 'updateWorkspace'])->name('settings.workspace');

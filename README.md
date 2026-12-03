@@ -2,13 +2,13 @@
 
 # PulseWatch
 
-PulseWatch is a production-oriented SaaS platform for monitoring websites and REST APIs: uptime checks, response times, SSL expiry, incidents, email/Telegram alerts, analytics, public status pages, workspaces, RBAC and subscription limits.
+PulseWatch is a production-oriented SaaS platform for monitoring websites and REST APIs: uptime checks, response times, SSL expiry, incidents, email/Telegram alerts, analytics, public status pages, workspaces and RBAC.
 
 Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4, PostgreSQL and Redis**. Every service runs natively on the host. No Docker or containers.
 
 ## Feature overview
 
-- **Authentication**: registration, login/logout, email verification, password reset, profile and password settings, session regeneration, login rate limiting.
+- **Authentication**: registration with automatic free workspace, login/logout, password reset, profile settings, rate limiting.
 - **Workspaces and RBAC**: multiple workspaces, invitations, Owner/Admin/Member/Viewer roles, server-side policies, ownership protection, workspace switching.
 - **Monitors**: create, edit, pause, resume, delete, run now; HTTP methods, headers, body, expected status/content, timeout, interval, failure/recovery thresholds; encrypted headers and bodies.
 - **Monitoring engine**: queue-based `CheckMonitor` jobs, Redis locks, atomic due-monitor claiming, scheduler, retries, response-time capture, SSL inspection, structured logs.
@@ -18,7 +18,7 @@ Built with **Laravel 12, PHP 8.3, Vue 3, TypeScript, Inertia.js, Tailwind CSS 4,
 - **SSL monitoring**: expiry, issuer and remaining days on monitor pages, scheduled expiry alerts.
 - **Dashboard and analytics**: live metrics, uptime/response charts, incident frequency, per-monitor breakdowns, 7/30/90-day ranges.
 - **Public status pages**: custom name/slug, selected monitors, sanitized status and uptime, incident history, scheduled maintenance announcements.
-- **Subscriptions**: seeded plans (Free/Starter/Business/Agency), monitor and interval enforcement, upgrade/downgrade, usage display, invoice history, modular payment gateway interface.
+- **Free plan**: 5 monitors and a 5-minute minimum interval. Billing and paid plans are disabled for now.
 - **Audit logs**: sensitive workspace actions with actor, IP and metadata.
 - **System administration**: platform stats, user/workspace listings, administrator toggles.
 
@@ -65,7 +65,7 @@ php artisan migrate --seed
 npm run build
 ```
 
-The seeder creates the plans and, outside production, a fully populated demo workspace.
+The seeder creates the free plan and, outside production, a fully populated demo workspace. Registration signs the user in and creates a free workspace immediately. Email verification is disabled by default (`PULSEWATCH_REQUIRE_EMAIL_VERIFICATION`).
 
 ### Demo credentials
 
@@ -130,7 +130,7 @@ schedule:work → monitors:dispatch (every minute)
 ## Testing and quality
 
 ```bash
-php artisan test          # 69 tests, feature + unit, PostgreSQL
+php artisan test          # 64 tests, feature + unit, PostgreSQL
 ./vendor/bin/pint --test  # PSR-12 / Laravel formatting
 npm run typecheck         # vue-tsc
 npm run build             # production assets
@@ -154,7 +154,7 @@ app/
   Services/
     Analytics/        aggregate queries and time series
     Audit/            audit logging
-    Billing/          plan limits, subscriptions, payment gateway interface
+    Billing/          free-plan limits, billing code retained for later
     Monitoring/       SSRF validator, safe HTTP client, incident engine, SSL inspector
     Notifications/    dispatch, Telegram delivery
     System/           health checks
@@ -169,7 +169,7 @@ docs/                 architecture, local setup, deployment, roadmap
 
 ## Operational notes
 
-- **No payment provider is configured.** Plan changes are applied immediately, recorded in the audit log and exposed through a `PaymentGateway` interface. No fake credentials or API calls are included. Connect Stripe/Paddle/whatever before charging customers.
+- **Billing is disabled.** Every workspace uses the free plan. The payment gateway interface remains in the codebase for later.
 - **Redis persistence** is disabled in the documented development command. Enable AOF/RDB or use a managed Redis for production.
 - **Email** uses the `log` mailer locally. Configure SMTP in `.env` for production.
 - **Scheduler** must run continuously; monitoring stops without `schedule:work` (or cron).

@@ -46,6 +46,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Registration
+    |--------------------------------------------------------------------------
+    |
+    | Email verification is optional for now. When disabled, new accounts are
+    | activated immediately and receive a free workspace on registration.
+    |
+    */
+
+    'auth' => [
+        'require_email_verification' => (bool) env('PULSEWATCH_REQUIRE_EMAIL_VERIFICATION', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Monitoring engine defaults
     |--------------------------------------------------------------------------
     |
@@ -82,24 +96,6 @@ return [
             'max_monitors' => 5,
             'min_interval_minutes' => 5,
             'price_cents' => 0,
-        ],
-        'starter' => [
-            'name' => 'Starter',
-            'max_monitors' => 25,
-            'min_interval_minutes' => 1,
-            'price_cents' => 1900,
-        ],
-        'business' => [
-            'name' => 'Business',
-            'max_monitors' => 100,
-            'min_interval_minutes' => 1,
-            'price_cents' => 4900,
-        ],
-        'agency' => [
-            'name' => 'Agency',
-            'max_monitors' => 500,
-            'min_interval_minutes' => 1,
-            'price_cents' => 9900,
         ],
     ],
 

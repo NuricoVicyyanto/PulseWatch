@@ -6,7 +6,7 @@ PulseWatch is a **modular monolith**: domains are separated by namespace and res
 
 | Module | Responsibilities | Location |
 |---|---|---|
-| Authentication | Registration, login, verification, reset, sessions | `app/Http/Controllers/Auth`, requests, routes |
+| Authentication | Registration (auto free workspace), login, optional verification, reset, sessions | `app/Http/Controllers/Auth`, requests, routes |
 | User management | Profile, password, account settings | `SettingsController` |
 | Workspace management | Workspaces, switching, invitations, membership | `app/Services/Workspaces`, `WorkspaceController` |
 | RBAC | Owner/Admin/Member/Viewer, policies, gates | `app/Enums/WorkspaceRole.php`, `app/Policies` |
@@ -17,7 +17,7 @@ PulseWatch is a **modular monolith**: domains are separated by namespace and res
 | Notification management | Email/Telegram, preferences, delivery logs | `NotificationService`, jobs, notifications |
 | Analytics | Uptime, latency and incident aggregates | `AnalyticsService` |
 | Public status pages | Sanitized public presentation, announcements | `PublicStatusPageController`, `StatusPages/*` |
-| Subscription and billing | Plans, limits, usage, invoices, gateway interface | `app/Services/Billing`, `SubscriptionController` |
+| Subscription and billing | Free-plan limits; billing UI disabled | `app/Services/Billing` |
 | Audit logs | Sensitive action trail | `AuditLogger`, `AuditLogController` |
 | System administration | Platform stats and administrator management | `AdminController` |
 
@@ -176,6 +176,6 @@ Never exposed: URLs, headers, bodies, tokens, internal errors, workspace members
 
 ## Subscription enforcement
 
-`config/pulsewatch.php` is the single source of truth seeded into `plans`. `PlanLimitService` enforces monitor count and minimum interval on every create/update. Downgrades are rejected when current monitor usage exceeds the target plan. Plan changes are owner-only and audited.
+`config/pulsewatch.php` defines the free plan: 5 monitors and a 5-minute minimum interval. `PlanLimitService` enforces both on create/update. Every workspace subscription is forced to the free plan by migration, and the subscription UI/routes are disabled until billing returns.
 
 `PaymentGateway` is the integration seam. The default `ManualPaymentGateway` applies changes without charging and records `manual` as the reference. No provider credentials or fabricated API calls are included.

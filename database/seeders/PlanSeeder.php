@@ -10,10 +10,7 @@ class PlanSeeder extends Seeder
     public function run(): void
     {
         $features = [
-            'free' => ['1 workspace', 'Email alerts', 'Public status page'],
-            'starter' => ['Email + Telegram alerts', 'SSL monitoring', '90-day history'],
-            'business' => ['Priority monitoring', 'Advanced analytics', 'Audit logs'],
-            'agency' => ['Unlimited team members', 'Agency reporting', 'Priority support'],
+            'free' => ['5 monitors', '5-minute checks', 'Email alerts', 'Public status page'],
         ];
 
         foreach (config('pulsewatch.plans') as $id => $plan) {
